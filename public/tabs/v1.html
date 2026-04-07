@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumina Events | Modern Event Management</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Syne:wght@500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        display: ['Syne', 'sans-serif'],
+                    },
+                    colors: {
+                        neonPink: '#FF007F',
+                        neonCyan: '#00F0FF',
+                        neonYellow: '#FFE600',
+                        deepBg: '#050511',
+                        surfaceDark: 'rgba(255, 255, 255, 0.03)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            background-color: #050511;
+            color: #ffffff;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        #webgl-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none; /* Let clicks pass through to content */
+        }
+
+        .glass-panel {
+            background: rgba(10, 10, 25, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .text-gradient {
+            background: linear-gradient(to right, #FF007F, #00F0FF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .text-gradient-alt {
+            background: linear-gradient(to right, #FFE600, #FF007F);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Hide scrollbar for a cleaner look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050511;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FF007F;
+        }
+
+        .btn-glow {
+            position: relative;
+        }
+        .btn-glow::before {
+            content: '';
+            position: absolute;
+            top: -2px; left: -2px; right: -2px; bottom: -2px;
+            background: linear-gradient(45deg, #FF007F, #00F0FF, #FFE600);
+            z-index: -1;
+            border-radius: inherit;
+            filter: blur(10px);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .btn-glow:hover::before {
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-neonPink selection:text-white relative">
+
+    <!-- 3D Background Canvas -->
+    <div id="webgl-container"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center glass-panel mt-4 rounded-full mx-4 md:mx-auto">
+            <a href="#" class="font-display font-bold text-2xl tracking-tighter flex items-center gap-2">
+                <i data-lucide="sparkles" class="text-neonYellow w-6 h-6"></i>
+                LUMINA
+            </a>
+            
+            <div class="hidden md:flex space-x-8 text-sm font-medium">
+                <a href="#about" class="hover:text-neonCyan transition-colors">Vision</a>
+                <a href="#services" class="hover:text-neonPink transition-colors">Expertise</a>
+                <a href="#portfolio" class="hover:text-neonYellow transition-colors">Experiences</a>
+            </div>
+
+            <a href="#contact" class="px-6 py-2 rounded-full bg-white text-black font-semibold text-sm hover:bg-transparent hover:text-white border border-white transition-all duration-300 btn-glow">
+                Start Planning
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content wrapper to ensure it scrolls over canvas -->
+    <main class="relative z-10 w-full">
+
+        <!-- Hero Section -->
+        <section class="min-h-screen flex items-center justify-center pt-20 px-6 relative overflow-hidden">
+            <div class="max-w-5xl mx-auto text-center">
+                <div class="inline-block mb-6 px-4 py-1 rounded-full border border-surfaceDark bg-surfaceDark backdrop-blur-md gs-reveal">
+                    <span class="text-neonCyan text-sm font-medium uppercase tracking-widest">Elevating Experiences</span>
+                </div>
+                
+                <h1 class="font-display text-6xl md:text-8xl lg:text-9xl font-extrabold leading-[0.9] tracking-tighter mb-6 gs-reveal delay-100">
+                    Design The <br>
+                    <span class="text-gradient">Impossible.</span>
+                </h1>
+                
+                <p class="text-lg md:text-xl text-gray-400 max-w-2xl mx-auto mb-10 gs-reveal delay-200">
+                    We don't just plan events; we architect immersive environments and orchestrate unforgettable moments powered by bold creativity.
+                </p>
+                
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center gs-reveal delay-300">
+                    <a href="#portfolio" class="px-8 py-4 rounded-full bg-gradient-to-r from-neonPink to-purple-600 text-white font-bold text-lg hover:scale-105 transition-transform btn-glow flex items-center gap-2 shadow-[0_0_30px_rgba(255,0,127,0.4)]">
+                        View Showreel <i data-lucide="play-circle" class="w-5 h-5"></i>
+                    </a>
+                    <a href="#services" class="px-8 py-4 rounded-full glass-panel text-white font-bold text-lg hover:bg-white/10 transition-colors">
+                        Our Capabilities
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Scroll Indicator -->
+            <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 flex flex-col items-center animate-bounce opacity-50">
+                <span class="text-xs tracking-widest uppercase mb-2">Scroll</span>
+                <i data-lucide="arrow-down" class="w-4 h-4"></i>
+            </div>
+        </section>
+
+        <!-- About/Stats Section -->
+        <section id="about" class="py-24 px-6 relative">
+            <div class="max-w-7xl mx-auto glass-panel rounded-3xl p-8 md:p-16 border border-surfaceDark relative overflow-hidden">
+                <!-- Decorative blurred orb -->
+                <div class="absolute -top-24 -right-24 w-64 h-64 bg-neonCyan/20 rounded-full blur-[80px]"></div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center relative z-10">
+                    <div class="gs-reveal-left">
+                        <h2 class="font-display text-4xl md:text-6xl font-bold mb-6">Redefining the <br><span class="text-gradient-alt">Status Quo</span></h2>
+                        <p class="text-gray-300 text-lg mb-6">
+                            Lumina was founded on a simple premise: events should be more than gatherings. They should be sensory journeys that leave a lasting imprint on every attendee.
+                        </p>
+                        <p class="text-gray-400 text-md">
+                            By combining cutting-edge technology, avant-garde spatial design, and meticulous logistical execution, we transform ordinary spaces into extraordinary worlds.
+                        </p>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-6">
+                        <div class="glass-panel p-6 rounded-2xl text-center gs-reveal-up">
+                            <div class="text-5xl font-display font-bold text-neonPink mb-2 counter" data-target="500">0</div>
+                            <div class="text-sm uppercase tracking-wider text-gray-400">Events Executed</div>
+                        </div>
+                        <div class="glass-panel p-6 rounded-2xl text-center gs-reveal-up" style="transition-delay: 100ms;">
+                            <div class="text-5xl font-display font-bold text-neonCyan mb-2 counter" data-target="1.2">0</div>
+                            <div class="text-sm uppercase tracking-wider text-gray-400">Million Attendees</div>
+                        </div>
+                        <div class="glass-panel p-6 rounded-2xl text-center gs-reveal-up" style="transition-delay: 200ms;">
+                            <div class="text-5xl font-display font-bold text-neonYellow mb-2 counter" data-target="45">0</div>
+                            <div class="text-sm uppercase tracking-wider text-gray-400">Global Cities</div>
+                        </div>
+                        <div class="glass-panel p-6 rounded-2xl text-center gs-reveal-up" style="transition-delay: 300ms;">
+                            <div class="text-5xl font-display font-bold text-white mb-2">∞</div>
+                            <div class="text-sm uppercase tracking-wider text-gray-400">Possibilities</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section id="services" class="py-32 px-6">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-20 gs-reveal">
+                    <h2 class="font-display text-5xl md:text-7xl font-bold mb-4">Our <span class="text-gradient">Expertise</span></h2>
+                    <p class="text-xl text-gray-400 max-w-2xl mx-auto">Comprehensive solutions for monumental occasions.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Service 1 -->
+                    <div class="service-card group glass-panel p-8 rounded-3xl hover:bg-white/5 transition-all duration-500 border border-transparent hover:border-neonPink/50 cursor-pointer relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-br from-neonPink/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                        <div class="w-16 h-16 rounded-2xl bg-neonPink/20 flex items-center justify-center mb-6 text-neonPink group-hover:scale-110 transition-transform duration-300">
+                            <i data-lucide="building-2" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-2xl font-display font-bold mb-4">Corporate Galas</h3>
+                        <p class="text-gray-400 mb-6 line-clamp-3">Elevate your brand with sophisticated corporate events, product launches, and award ceremonies designed to impress stakeholders and inspire teams.</p>
+                        <a href="#" class="text-neonPink flex items-center gap-2 font-semibold group-hover:gap-4 transition-all">Explore <i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+                    </div>
+
+                    <!-- Service 2 -->
+                    <div class="service-card group glass-panel p-8 rounded-3xl hover:bg-white/5 transition-all duration-500 border border-transparent hover:border-neonCyan/50 cursor-pointer relative overflow-hidden mt-0 md:mt-12">
+                        <div class="absolute inset-0 bg-gradient-to-br from-neonCyan/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                        <div class="w-16 h-16 rounded-2xl bg-neonCyan/20 flex items-center justify-center mb-6 text-neonCyan group-hover:scale-110 transition-transform duration-300">
+                            <i data-lucide="music-4" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-2xl font-display font-bold mb-4">Live Festivals</h3>
+                        <p class="text-gray-400 mb-6 line-clamp-3">End-to-end management of massive scale festivals and concerts. We handle staging, talent logistics, crowd control, and immersive visual productions.</p>
+                        <a href="#" class="text-neonCyan flex items-center gap-2 font-semibold group-hover:gap-4 transition-all">Explore <i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+                    </div>
+
+                    <!-- Service 3 -->
+                    <div class="service-card group glass-panel p-8 rounded-3xl hover:bg-white/5 transition-all duration-500 border border-transparent hover:border-neonYellow/50 cursor-pointer relative overflow-hidden mt-0 md:mt-24">
+                        <div class="absolute inset-0 bg-gradient-to-br from-neonYellow/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                        <div class="w-16 h-16 rounded-2xl bg-neonYellow/20 flex items-center justify-center mb-6 text-neonYellow group-hover:scale-110 transition-transform duration-300">
+                            <i data-lucide="gem" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-2xl font-display font-bold mb-4">Private Luxuries</h3>
+                        <p class="text-gray-400 mb-6 line-clamp-3">Bespoke weddings and exclusive private parties where no detail is too small. Expect uncompromising luxury and absolute discretion.</p>
+                        <a href="#" class="text-neonYellow flex items-center gap-2 font-semibold group-hover:gap-4 transition-all">Explore <i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Marquee Divider -->
+        <div class="w-full bg-neonPink py-4 overflow-hidden transform -skew-y-2 relative z-20 shadow-[0_0_50px_rgba(255,0,127,0.5)]">
+            <div class="whitespace-nowrap flex marquee-content items-center">
+                <span class="text-deepBg font-display font-black text-4xl uppercase mx-8">Immersive Design</span>
+                <i data-lucide="star" class="w-8 h-8 text-deepBg fill-deepBg"></i>
+                <span class="text-deepBg font-display font-black text-4xl uppercase mx-8">Flawless Execution</span>
+                <i data-lucide="star" class="w-8 h-8 text-deepBg fill-deepBg"></i>
+                <span class="text-deepBg font-display font-black text-4xl uppercase mx-8">Unforgettable Memories</span>
+                <i data-lucide="star" class="w-8 h-8 text-deepBg fill-deepBg"></i>
+                <span class="text-deepBg font-display font-black text-4xl uppercase mx-8">Immersive Design</span>
+                <i data-lucide="star" class="w-8 h-8 text-deepBg fill-deepBg"></i>
+                <span class="text-deepBg font-display font-black text-4xl uppercase mx-8">Flawless Execution</span>
+                <i data-lucide="star" class="w-8 h-8 text-deepBg fill-deepBg"></i>
+            </div>
+        </div>
+
+        <!-- Portfolio Highlights -->
+        <section id="portfolio" class="py-32 px-6">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex flex-col md:flex-row justify-between items-end mb-16 gs-reveal">
+                    <div>
+                        <h2 class="font-display text-5xl md:text-7xl font-bold mb-4">Recent <span class="text-gradient-alt">Triumphs</span></h2>
+                        <p class="text-xl text-gray-400">A glimpse into our curated experiences.</p>
+                    </div>
+                    <button class="mt-6 md:mt-0 px-6 py-3 rounded-full border border-surfaceDark hover:bg-white hover:text-black transition-colors flex items-center gap-2">
+                        View Full Gallery <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Project 1 -->
+                    <div class="portfolio-item group relative h-[400px] rounded-3xl overflow-hidden cursor-pointer gs-reveal-up">
+                        <div class="absolute inset-0 bg-gradient-to-t from-deepBg via-deepBg/50 to-transparent z-10 opacity-80 group-hover:opacity-60 transition-opacity"></div>
+                        <!-- Placeholder using CSS gradient instead of image for reliability -->
+                        <div class="absolute inset-0 bg-gradient-to-br from-indigo-900 to-purple-900 transform group-hover:scale-110 transition-transform duration-700 ease-in-out flex items-center justify-center">
+                            <!-- Geometric abstract pattern to simulate an event photo -->
+                             <div class="w-full h-full opacity-30" style="background-image: radial-gradient(circle at center, #FF007F 0%, transparent 70%);"></div>
+                        </div>
+                        
+                        <div class="absolute bottom-0 left-0 p-8 z-20 w-full transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                            <div class="text-neonCyan text-sm font-bold tracking-wider mb-2 uppercase opacity-0 group-hover:opacity-100 transition-opacity delay-100">Tech Summit 2025</div>
+                            <h3 class="text-3xl font-display font-bold text-white mb-2">Nexus Global Connect</h3>
+                            <p class="text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-200 line-clamp-2">A three-day immersive technology conference featuring holographic keynote stages and interactive brand activations.</p>
+                        </div>
+                    </div>
+
+                    <!-- Project 2 -->
+                    <div class="portfolio-item group relative h-[400px] rounded-3xl overflow-hidden cursor-pointer gs-reveal-up md:mt-12">
+                        <div class="absolute inset-0 bg-gradient-to-t from-deepBg via-deepBg/50 to-transparent z-10 opacity-80 group-hover:opacity-60 transition-opacity"></div>
+                        <div class="absolute inset-0 bg-gradient-to-tr from-cyan-900 to-blue-900 transform group-hover:scale-110 transition-transform duration-700 ease-in-out flex items-center justify-center">
+                             <div class="w-full h-full opacity-30" style="background-image: repeating-linear-gradient(45deg, #00F0FF 0px, transparent 2px, transparent 20px);"></div>
+                        </div>
+                        
+                        <div class="absolute bottom-0 left-0 p-8 z-20 w-full transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                            <div class="text-neonYellow text-sm font-bold tracking-wider mb-2 uppercase opacity-0 group-hover:opacity-100 transition-opacity delay-100">Festival Production</div>
+                            <h3 class="text-3xl font-display font-bold text-white mb-2">Neon Desert Oasis</h3>
+                            <p class="text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-200 line-clamp-2">Multi-stage electronic music festival catering to 50,000 attendees with synchronized drone light shows.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section id="contact" class="py-32 px-6 relative overflow-hidden">
+            <!-- Background glow -->
+            <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-3xl h-96 bg-neonPink/20 rounded-full blur-[120px] -z-10"></div>
+            
+            <div class="max-w-4xl mx-auto text-center glass-panel p-12 md:p-20 rounded-[3rem] border border-white/10 gs-reveal">
+                <h2 class="font-display text-5xl md:text-7xl font-bold mb-6">Ready to make an <br><span class="text-gradient">Impact?</span></h2>
+                <p class="text-xl text-gray-300 mb-10 max-w-2xl mx-auto">Let's collaborate to bring your wildest visions to life. Our team is ready to conceptualize your next big moment.</p>
+                
+                <form class="max-w-md mx-auto space-y-4" onsubmit="event.preventDefault(); alert('In a real environment, this would submit the inquiry!');">
+                    <input type="email" placeholder="Enter your email address" class="w-full bg-deepBg/50 border border-surfaceDark rounded-full px-6 py-4 text-white focus:outline-none focus:border-neonCyan transition-colors placeholder-gray-500" required>
+                    <button type="submit" class="w-full py-4 rounded-full bg-white text-black font-bold text-lg hover:bg-gray-200 transition-colors btn-glow">
+                        Request Consultation
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="border-t border-surfaceDark py-12 px-6 mt-20 glass-panel">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
+                <div class="col-span-1 md:col-span-2">
+                    <a href="#" class="font-display font-bold text-3xl tracking-tighter flex items-center gap-2 mb-6">
+                        <i data-lucide="sparkles" class="text-neonYellow w-6 h-6"></i>
+                        LUMINA
+                    </a>
+                    <p class="text-gray-400 max-w-sm mb-6">Architects of emotion. Builders of immersive spaces. Your partner in extraordinary events.</p>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-surfaceDark flex items-center justify-center hover:bg-neonPink transition-colors"><i data-lucide="instagram" class="w-5 h-5"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-surfaceDark flex items-center justify-center hover:bg-neonCyan transition-colors"><i data-lucide="twitter" class="w-5 h-5"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-surfaceDark flex items-center justify-center hover:bg-neonYellow transition-colors"><i data-lucide="linkedin" class="w-5 h-5"></i></a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4 text-lg">Offices</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li>New York</li>
+                        <li>London</li>
+                        <li>Dubai</li>
+                        <li>Tokyo</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4 text-lg">Inquiries</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li>hello@luminaevents.com</li>
+                        <li>press@luminaevents.com</li>
+                        <li>+1 (555) 019-2834</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="max-w-7xl mx-auto mt-12 pt-8 border-t border-surfaceDark flex flex-col md:flex-row justify-between items-center text-sm text-gray-500">
+                <p>&copy; 2026 Lumina Events Inc. All rights reserved.</p>
+                <div class="flex gap-4 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-white transition-colors">Privacy Policy</a>
+                    <a href="#" class="hover:text-white transition-colors">Terms of Service</a>
+                </div>
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // --------------------------------------------------------
+        // THREE.JS BACKGROUND SETUP
+        // --------------------------------------------------------
+        const initThreeJS = () => {
+            const canvasContainer = document.getElementById('webgl-container');
+            
+            // Scene, Camera, Renderer
+            const scene = new THREE.Scene();
+            // Fog to fade shapes in the distance
+            scene.fog = new THREE.FogExp2('#050511', 0.04);
+
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 15;
+
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            canvasContainer.appendChild(renderer.domElement);
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambientLight);
+
+            const pointLight1 = new THREE.PointLight(0xFF007F, 2, 50); // Pink
+            pointLight1.position.set(5, 5, 5);
+            scene.add(pointLight1);
+
+            const pointLight2 = new THREE.PointLight(0x00F0FF, 2, 50); // Cyan
+            pointLight2.position.set(-5, -5, 5);
+            scene.add(pointLight2);
+
+            // Create floating geometric shapes
+            const shapes = [];
+            const geometries = [
+                new THREE.IcosahedronGeometry(1, 0),
+                new THREE.TorusGeometry(0.8, 0.3, 16, 32),
+                new THREE.OctahedronGeometry(1, 0),
+                new THREE.TetrahedronGeometry(1, 0)
+            ];
+
+            const colors = [0xFF007F, 0x00F0FF, 0xFFE600, 0x9D00FF];
+
+            // Reduced count for better performance while scrolling
+            const shapeCount = 35; 
+
+            for (let i = 0; i < shapeCount; i++) {
+                const geometry = geometries[Math.floor(Math.random() * geometries.length)];
+                
+                // Wireframe material for a tech/modern look interspersed with solid colors
+                const isWireframe = Math.random() > 0.7;
+                
+                const material = new THREE.MeshStandardMaterial({
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    roughness: 0.2,
+                    metalness: 0.8,
+                    wireframe: isWireframe,
+                    transparent: true,
+                    opacity: isWireframe ? 0.3 : 0.8
+                });
+
+                const mesh = new THREE.Mesh(geometry, material);
+
+                // Random positioning spread across a wide area
+                mesh.position.x = (Math.random() - 0.5) * 40;
+                mesh.position.y = (Math.random() - 0.5) * 40;
+                mesh.position.z = (Math.random() - 0.5) * 20 - 5; // Keep them slightly behind
+
+                // Random rotation
+                mesh.rotation.x = Math.random() * Math.PI;
+                mesh.rotation.y = Math.random() * Math.PI;
+
+                // Store random rotation speeds for animation
+                mesh.userData = {
+                    rx: (Math.random() - 0.5) * 0.02,
+                    ry: (Math.random() - 0.5) * 0.02,
+                    rz: (Math.random() - 0.5) * 0.02,
+                    yOffset: Math.random() * Math.PI * 2, // For floating sine wave effect
+                    speed: 0.01 + Math.random() * 0.02
+                };
+
+                scene.add(mesh);
+                shapes.push(mesh);
+            }
+
+            // Mouse interaction setup
+            let mouseX = 0;
+            let mouseY = 0;
+            let targetX = 0;
+            let targetY = 0;
+
+            const windowHalfX = window.innerWidth / 2;
+            const windowHalfY = window.innerHeight / 2;
+
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX - windowHalfX);
+                mouseY = (event.clientY - windowHalfY);
+            });
+
+            // Scroll interaction variable
+            let scrollY = window.scrollY;
+            window.addEventListener('scroll', () => {
+                scrollY = window.scrollY;
+            });
+
+            // Animation Loop
+            const clock = new THREE.Clock();
+
+            const animate = () => {
+                requestAnimationFrame(animate);
+                
+                const elapsedTime = clock.getElapsedTime();
+
+                // Smooth mouse follow for camera
+                targetX = mouseX * 0.001;
+                targetY = mouseY * 0.001;
+                
+                camera.position.x += (targetX - camera.position.x) * 0.05;
+                camera.position.y += (-targetY - camera.position.y) * 0.05;
+                camera.lookAt(scene.position);
+
+                // Animate shapes
+                shapes.forEach((shape, index) => {
+                    shape.rotation.x += shape.userData.rx;
+                    shape.rotation.y += shape.userData.ry;
+                    shape.rotation.z += shape.userData.rz;
+
+                    // Gentle floating based on time
+                    shape.position.y += Math.sin(elapsedTime * shape.userData.speed + shape.userData.yOffset) * 0.01;
+                    
+                    // Parallax effect: shift shapes slightly based on scroll
+                    // We use modulo to wrap them around if they go too high
+                    const baseOffsetY = (Math.random() - 0.5) * 40; 
+                    // shape.position.y = baseOffsetY + (scrollY * 0.01); // Simple linear scroll mapping could get messy, sticking to floating
+                });
+
+                // Slowly rotate the entire scene for a dynamic feel
+                scene.rotation.y = scrollY * 0.0005;
+                scene.rotation.x = scrollY * 0.0002;
+
+                renderer.render(scene, camera);
+            };
+
+            animate();
+
+            // Resize Handler
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        };
+
+        // --------------------------------------------------------
+        // GSAP ANIMATIONS & LOGIC
+        // --------------------------------------------------------
+        const initGSAP = () => {
+            gsap.registerPlugin(ScrollTrigger);
+
+            // General fade up reveals
+            const revealElements = document.querySelectorAll('.gs-reveal');
+            revealElements.forEach((el) => {
+                gsap.fromTo(el, 
+                    { autoAlpha: 0, y: 50 },
+                    { 
+                        duration: 1, 
+                        autoAlpha: 1, 
+                        y: 0, 
+                        ease: "power3.out",
+                        scrollTrigger: {
+                            trigger: el,
+                            start: "top 85%", // Starts animation when top of element hits 85% down viewport
+                            toggleActions: "play none none reverse"
+                        }
+                    }
+                );
+            });
+
+            // specific direction reveals
+            const revealLeftElements = document.querySelectorAll('.gs-reveal-left');
+            revealLeftElements.forEach((el) => {
+                gsap.fromTo(el, 
+                    { autoAlpha: 0, x: -50 },
+                    { 
+                        duration: 1.2, 
+                        autoAlpha: 1, 
+                        x: 0, 
+                        ease: "power3.out",
+                        scrollTrigger: { trigger: el, start: "top 80%" }
+                    }
+                );
+            });
+
+            const revealUpElements = document.querySelectorAll('.gs-reveal-up');
+            revealUpElements.forEach((el, i) => {
+                gsap.fromTo(el, 
+                    { autoAlpha: 0, y: 100, scale: 0.95 },
+                    { 
+                        duration: 1, 
+                        autoAlpha: 1, 
+                        y: 0, 
+                        scale: 1,
+                        ease: "back.out(1.7)",
+                        scrollTrigger: { trigger: el, start: "top 90%" }
+                    }
+                );
+            });
+
+            // Staggered Service Cards
+            gsap.fromTo(".service-card", 
+                { y: 100, opacity: 0 },
+                {
+                    y: 0, 
+                    opacity: 1, 
+                    duration: 0.8, 
+                    stagger: 0.2, 
+                    ease: "power2.out",
+                    scrollTrigger: {
+                        trigger: "#services",
+                        start: "top 70%",
+                    }
+                }
+            );
+
+            // Marquee Animation
+            gsap.to(".marquee-content", {
+                xPercent: -50,
+                ease: "none",
+                duration: 20,
+                repeat: -1
+            });
+
+            // Navbar hide/show on scroll
+            let lastScroll = 0;
+            const navbar = document.getElementById('navbar');
+            
+            window.addEventListener('scroll', () => {
+                const currentScroll = window.pageYOffset;
+                if (currentScroll <= 0) {
+                    navbar.classList.remove('-translate-y-full');
+                    navbar.classList.remove('bg-deepBg/80');
+                    return;
+                }
+                
+                // Add background blur when scrolling down
+                navbar.classList.add('bg-deepBg/80', 'backdrop-blur-md');
+
+                if (currentScroll > lastScroll && currentScroll > 100) {
+                    // scrolling down
+                    navbar.classList.add('-translate-y-full');
+                } else {
+                    // scrolling up
+                    navbar.classList.remove('-translate-y-full');
+                }
+                lastScroll = currentScroll;
+            });
+
+            // Number Counter Animation for Stats
+            const counters = document.querySelectorAll('.counter');
+            
+            counters.forEach(counter => {
+                const target = parseFloat(counter.getAttribute('data-target'));
+                const isFloat = counter.getAttribute('data-target').includes('.');
+                
+                ScrollTrigger.create({
+                    trigger: counter,
+                    start: "top 85%",
+                    once: true,
+                    onEnter: () => {
+                        gsap.to(counter, {
+                            innerHTML: target,
+                            duration: 2,
+                            ease: "power2.out",
+                            snap: { innerHTML: isFloat ? 0.1 : 1 },
+                            onUpdate: function() {
+                                if(isFloat) {
+                                    counter.innerHTML = Number(this.targets()[0].innerHTML).toFixed(1);
+                                }
+                            }
+                        });
+                    }
+                });
+            });
+        };
+
+        // Initialize everything when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            // Slight delay to ensure CDN scripts are fully parsed
+            setTimeout(() => {
+                initThreeJS();
+                initGSAP();
+            }, 100);
+        });
+
+    </script>
+</body>
+</html>

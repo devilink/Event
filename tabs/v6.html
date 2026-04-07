@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reverie | Premium Vintage Event Design</title>
+    
+    <!-- Fonts: Elegant Serif (Cormorant) & Classic Sans (Lato) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Lato', 'sans-serif'],
+                        serif: ['Cormorant Garamond', 'serif'],
+                    },
+                    colors: {
+                        deepGreen: '#0A221C',
+                        richGold: '#C5A059',
+                        paleGold: '#E6D5B8',
+                        offWhite: '#F4F1EA',
+                        charcoal: '#2C2C2C'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            background-color: #F4F1EA;
+            color: #0A221C;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            /* Subtle paper texture */
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+        }
+
+        #webgl-container {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1; pointer-events: none;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #F4F1EA; border-left: 1px solid #E6D5B8; }
+        ::-webkit-scrollbar-thumb { background: #C5A059; }
+        ::-webkit-scrollbar-thumb:hover { background: #0A221C; }
+
+        /* Premium Components */
+        .gold-border {
+            border: 1px solid #C5A059;
+        }
+        
+        .gold-border-y {
+            border-top: 1px solid #C5A059;
+            border-bottom: 1px solid #C5A059;
+        }
+
+        .btn-vintage {
+            display: inline-block;
+            border: 1px solid #C5A059;
+            color: #0A221C;
+            padding: 12px 32px;
+            font-family: 'Lato', sans-serif;
+            font-size: 0.85rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            transition: all 0.4s ease;
+            background: transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-vintage::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #0A221C;
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.4s ease;
+            z-index: -1;
+        }
+        
+        .btn-vintage:hover {
+            color: #F4F1EA;
+            border-color: #0A221C;
+        }
+        
+        .btn-vintage:hover::before {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+
+        .btn-vintage-solid {
+            display: inline-block;
+            background-color: #0A221C;
+            border: 1px solid #0A221C;
+            color: #C5A059;
+            padding: 14px 36px;
+            font-family: 'Lato', sans-serif;
+            font-size: 0.85rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            transition: all 0.4s ease;
+        }
+
+        .btn-vintage-solid:hover {
+            background-color: #C5A059;
+            border-color: #C5A059;
+            color: #0A221C;
+        }
+
+        .decorative-line {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+        
+        .decorative-line::before,
+        .decorative-line::after {
+            content: "";
+            height: 1px;
+            background-color: #C5A059;
+            flex-grow: 1;
+            max-width: 100px;
+        }
+
+        .glass-card {
+            background: rgba(244, 241, 234, 0.7);
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body class="selection:bg-richGold selection:text-offWhite relative">
+
+    <!-- 3D Golden Astrolabe Background -->
+    <div id="webgl-container"></div>
+
+    <!-- Nav -->
+    <nav class="fixed w-full z-40 top-0 border-b border-paleGold bg-offWhite/90 backdrop-blur-md transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
+            
+            <div class="hidden md:flex space-x-10 text-xs font-sans tracking-[0.2em] uppercase text-deepGreen">
+                <a href="#heritage" class="hover:text-richGold transition-colors">Heritage</a>
+                <a href="#offerings" class="hover:text-richGold transition-colors">Offerings</a>
+            </div>
+
+            <a href="#" class="font-serif font-medium text-3xl tracking-wide text-deepGreen mx-auto md:mx-0 flex items-center flex-col leading-none">
+                <span class="tracking-widest">REVERIE</span>
+                <span class="text-[0.5rem] font-sans tracking-[0.3em] text-richGold mt-1 uppercase">Event Design</span>
+            </a>
+
+            <div class="hidden md:flex space-x-10 text-xs font-sans tracking-[0.2em] uppercase text-deepGreen items-center">
+                <a href="#gallery" class="hover:text-richGold transition-colors">Gallery</a>
+                <a href="#inquire" class="btn-vintage py-2 px-6">RSVP</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="relative z-10 w-full">
+
+        <!-- Hero Section -->
+        <section class="min-h-screen flex flex-col justify-center items-center px-6 pt-24 pb-12 relative overflow-hidden">
+            <div class="max-w-4xl mx-auto text-center relative z-10">
+                
+                <div class="mb-8 gs-reveal decorative-line">
+                    <span class="text-xs font-sans uppercase tracking-[0.3em] text-richGold">Est. 2026</span>
+                </div>
+                
+                <h1 class="font-serif font-light text-5xl md:text-7xl lg:text-[6rem] leading-[1.1] mb-8 text-deepGreen gs-reveal delay-100">
+                    Curating <br>
+                    <span class="italic text-richGold">Timeless</span> <br>
+                    Experiences.
+                </h1>
+                
+                <p class="font-sans text-base md:text-lg text-charcoal/80 max-w-2xl mx-auto mb-12 gs-reveal delay-200 font-light leading-relaxed">
+                    Step into an era of unparalleled elegance. Reverie designs extraordinary gatherings, blending classical sophistication with flawless modern execution.
+                </p>
+                
+                <div class="gs-reveal delay-300 flex justify-center gap-6">
+                    <a href="#inquire" class="btn-vintage-solid">Request a Consultation</a>
+                </div>
+            </div>
+            
+            <!-- Scroll Indicator -->
+            <div class="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 opacity-60">
+                <span class="text-[0.65rem] font-sans uppercase tracking-[0.3em] text-deepGreen">Scroll to Discover</span>
+                <div class="w-[1px] h-12 bg-deepGreen relative overflow-hidden">
+                    <div class="w-full h-full bg-richGold absolute top-0 left-0 animate-[slideDown_2s_ease-in-out_infinite]"></div>
+                </div>
+            </div>
+        </section>
+
+        <style>
+            @keyframes slideDown {
+                0% { transform: translateY(-100%); }
+                100% { transform: translateY(100%); }
+            }
+        </style>
+
+        <!-- Heritage / Philosophy -->
+        <section id="heritage" class="py-32 px-6 lg:px-12 relative bg-deepGreen text-offWhite border-y border-richGold">
+            <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div class="gs-reveal">
+                    <h2 class="font-serif font-light text-4xl md:text-6xl mb-6 leading-tight">
+                        A Return to <br>
+                        <span class="italic text-richGold">Grandeur.</span>
+                    </h2>
+                    <div class="w-16 h-[1px] bg-richGold mb-8"></div>
+                    <p class="font-sans text-sm md:text-base text-paleGold/80 font-light leading-relaxed mb-6">
+                        In a world of fleeting trends, we believe in the enduring power of classic hospitality. Reverie was founded on the principle that every significant life moment deserves to be treated as a masterpiece.
+                    </p>
+                    <p class="font-sans text-sm md:text-base text-paleGold/80 font-light leading-relaxed mb-10">
+                        From the weight of the cardstock on your invitations to the ambient glow of candlelight at midnight, we obsess over the details that transform an event into a cherished memory.
+                    </p>
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' width='100' height='20'%3E%3Cpath d='M0,10 Q25,0 50,10 T100,10' fill='none' stroke='%23C5A059' stroke-width='1'/%3E%3C/svg%3E" alt="Decorative Wave" class="opacity-50">
+                </div>
+                
+                <div class="relative gs-reveal delay-200">
+                    <div class="gold-border p-3">
+                        <!-- Abstract Vintage Image Placeholder -->
+                        <div class="aspect-[4/5] bg-paleGold/10 relative flex items-center justify-center overflow-hidden">
+                            <div class="absolute inset-0 bg-gradient-to-tr from-deepGreen/50 to-transparent z-10"></div>
+                            <div class="w-[150%] h-[150%] absolute" style="background: radial-gradient(circle at center, #C5A059 0%, transparent 40%); opacity: 0.15;"></div>
+                            <i data-lucide="camera" class="w-12 h-12 text-richGold/40 z-20" stroke-width="1"></i>
+                            <div class="absolute bottom-6 left-6 z-20">
+                                <p class="font-serif text-2xl italic text-offWhite">The Savoy,</p>
+                                <p class="text-[0.65rem] font-sans uppercase tracking-[0.2em] text-richGold">London 2025</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Offerings (Services) -->
+        <section id="offerings" class="py-32 px-6 lg:px-12 relative z-10">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-20 gs-reveal">
+                    <span class="text-xs font-sans uppercase tracking-[0.3em] text-richGold mb-4 block">Our Expertise</span>
+                    <h2 class="font-serif font-light text-4xl md:text-6xl text-deepGreen">Bespoke <span class="italic">Commissions</span></h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Service 1 -->
+                    <div class="glass-card p-10 gold-border text-center hover:bg-offWhite transition-colors duration-500 group gs-reveal-up">
+                        <i data-lucide="glass-water" stroke-width="1" class="w-12 h-12 mx-auto text-richGold mb-8 transform group-hover:scale-110 transition-transform duration-500"></i>
+                        <h3 class="font-serif text-2xl text-deepGreen mb-4">Gala Dinners</h3>
+                        <div class="w-8 h-[1px] bg-richGold mx-auto mb-6"></div>
+                        <p class="font-sans text-sm text-charcoal/70 leading-relaxed font-light mb-8">
+                            Opulent evenings designed for philanthropy and celebration. We craft immersive dining experiences with exquisite tablescapes and world-class culinary partnerships.
+                        </p>
+                        <a href="#inquire" class="text-[0.65rem] font-sans uppercase tracking-[0.2em] text-richGold hover:text-deepGreen transition-colors">Inquire &rarr;</a>
+                    </div>
+
+                    <!-- Service 2 -->
+                    <div class="glass-card p-10 gold-border text-center hover:bg-offWhite transition-colors duration-500 group gs-reveal-up delay-100 md:-translate-y-8">
+                        <i data-lucide="gem" stroke-width="1" class="w-12 h-12 mx-auto text-richGold mb-8 transform group-hover:scale-110 transition-transform duration-500"></i>
+                        <h3 class="font-serif text-2xl text-deepGreen mb-4">Luxury Nuptials</h3>
+                        <div class="w-8 h-[1px] bg-richGold mx-auto mb-6"></div>
+                        <p class="font-sans text-sm text-charcoal/70 leading-relaxed font-light mb-8">
+                            Discreet, comprehensive wedding design for the most discerning couples. From historic estates to private islands, we orchestrate flawless romantic celebrations.
+                        </p>
+                        <a href="#inquire" class="text-[0.65rem] font-sans uppercase tracking-[0.2em] text-richGold hover:text-deepGreen transition-colors">Inquire &rarr;</a>
+                    </div>
+
+                    <!-- Service 3 -->
+                    <div class="glass-card p-10 gold-border text-center hover:bg-offWhite transition-colors duration-500 group gs-reveal-up delay-200">
+                        <i data-lucide="building" stroke-width="1" class="w-12 h-12 mx-auto text-richGold mb-8 transform group-hover:scale-110 transition-transform duration-500"></i>
+                        <h3 class="font-serif text-2xl text-deepGreen mb-4">Corporate Retreats</h3>
+                        <div class="w-8 h-[1px] bg-richGold mx-auto mb-6"></div>
+                        <p class="font-sans text-sm text-charcoal/70 leading-relaxed font-light mb-8">
+                            Elevating the executive off-site. We seamlessly blend strategic meeting environments with luxurious leisure, ensuring productivity and unparalleled comfort.
+                        </p>
+                        <a href="#inquire" class="text-[0.65rem] font-sans uppercase tracking-[0.2em] text-richGold hover:text-deepGreen transition-colors">Inquire &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Typography / Quote Break -->
+        <section class="py-24 border-y border-richGold bg-deepGreen relative overflow-hidden flex justify-center items-center">
+            <!-- Subtle Art Deco Background Pattern -->
+            <div class="absolute inset-0 opacity-10" style="background-image: repeating-linear-gradient(45deg, #C5A059 0, #C5A059 1px, transparent 1px, transparent 20px);"></div>
+            
+            <div class="max-w-4xl mx-auto px-6 text-center relative z-10 gs-reveal">
+                <i data-lucide="crown" stroke-width="1" class="w-10 h-10 mx-auto text-richGold mb-8"></i>
+                <h3 class="font-serif text-3xl md:text-5xl text-offWhite font-light leading-snug mb-8">
+                    "Reverie doesn't just host events; they author historical moments. The attention to detail is reminiscent of a bygone era of true luxury."
+                </h3>
+                <p class="text-[0.7rem] font-sans uppercase tracking-[0.3em] text-richGold">The Vanderbilt Estate</p>
+            </div>
+        </section>
+
+        <!-- Stats / Metrics -->
+        <section class="py-24 px-6 lg:px-12 bg-offWhite relative z-10">
+            <div class="max-w-6xl mx-auto border border-paleGold p-12">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-12 text-center">
+                    <div class="gs-reveal">
+                        <p class="font-serif text-5xl md:text-6xl text-deepGreen mb-2">15<span class="text-richGold">+</span></p>
+                        <p class="font-sans text-[0.65rem] uppercase tracking-[0.2em] text-charcoal/60">Years of Heritage</p>
+                    </div>
+                    <div class="gs-reveal delay-100">
+                        <p class="font-serif text-5xl md:text-6xl text-deepGreen mb-2">50<span class="text-richGold">k</span></p>
+                        <p class="font-sans text-[0.65rem] uppercase tracking-[0.2em] text-charcoal/60">Guests Hosted</p>
+                    </div>
+                    <div class="gs-reveal delay-200">
+                        <p class="font-serif text-5xl md:text-6xl text-deepGreen mb-2">24</p>
+                        <p class="font-sans text-[0.65rem] uppercase tracking-[0.2em] text-charcoal/60">Global Venues</p>
+                    </div>
+                    <div class="gs-reveal delay-300">
+                        <p class="font-serif text-5xl md:text-6xl text-deepGreen mb-2">1</p>
+                        <p class="font-sans text-[0.65rem] uppercase tracking-[0.2em] text-charcoal/60">Standard of Excellence</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RSVP / Contact Form -->
+        <section id="inquire" class="py-32 px-6 lg:px-12 relative">
+            <div class="max-w-3xl mx-auto">
+                <div class="glass-card gold-border p-10 md:p-16 text-center shadow-2xl relative gs-reveal">
+                    <!-- Corner Accents -->
+                    <div class="absolute top-4 left-4 w-4 h-4 border-t border-l border-richGold"></div>
+                    <div class="absolute top-4 right-4 w-4 h-4 border-t border-r border-richGold"></div>
+                    <div class="absolute bottom-4 left-4 w-4 h-4 border-b border-l border-richGold"></div>
+                    <div class="absolute bottom-4 right-4 w-4 h-4 border-b border-r border-richGold"></div>
+
+                    <i data-lucide="mail" stroke-width="1" class="w-8 h-8 mx-auto text-richGold mb-6"></i>
+                    <h2 class="font-serif text-4xl text-deepGreen mb-4">Répondez S'il Vous Plaît</h2>
+                    <p class="font-sans text-sm text-charcoal/70 font-light mb-12">We graciously invite you to share the details of your upcoming affair. Our directors will correspond with you shortly.</p>
+                    
+                    <form class="space-y-8 text-left" onsubmit="event.preventDefault(); alert('Your correspondence has been received. We shall be in touch.');">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div>
+                                <label class="block font-sans text-[0.65rem] uppercase tracking-[0.2em] text-deepGreen mb-2">Honored Guest (Name)</label>
+                                <input type="text" class="w-full bg-transparent border-b border-charcoal/20 py-2 focus:outline-none focus:border-richGold transition-colors font-serif text-lg text-deepGreen" required>
+                            </div>
+                            <div>
+                                <label class="block font-sans text-[0.65rem] uppercase tracking-[0.2em] text-deepGreen mb-2">Return Address (Email)</label>
+                                <input type="email" class="w-full bg-transparent border-b border-charcoal/20 py-2 focus:outline-none focus:border-richGold transition-colors font-serif text-lg text-deepGreen" required>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block font-sans text-[0.65rem] uppercase tracking-[0.2em] text-deepGreen mb-2">Nature of the Occasion</label>
+                            <select class="w-full bg-transparent border-b border-charcoal/20 py-2 focus:outline-none focus:border-richGold transition-colors font-serif text-lg text-deepGreen appearance-none cursor-pointer" required>
+                                <option value="" disabled selected>Select an option</option>
+                                <option>Gala / Philanthropic Event</option>
+                                <option>Matrimonial Celebration</option>
+                                <option>Corporate Engagement</option>
+                                <option>Private Soirée</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block font-sans text-[0.65rem] uppercase tracking-[0.2em] text-deepGreen mb-2">Further Particulars</label>
+                            <textarea rows="3" class="w-full bg-transparent border-b border-charcoal/20 py-2 focus:outline-none focus:border-richGold transition-colors font-serif text-lg text-deepGreen resize-none" placeholder="Dates, anticipated guests, or general visions..."></textarea>
+                        </div>
+                        
+                        <div class="text-center pt-4">
+                            <button type="submit" class="btn-vintage-solid w-full md:w-auto">
+                                Dispatch Inquiry
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-deepGreen pt-20 pb-8 px-6 lg:px-12 border-t border-richGold text-offWhite relative z-20">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-12 border-b border-paleGold/30 pb-16 mb-8 text-center md:text-left">
+                
+                <div class="flex flex-col items-center md:items-start">
+                    <a href="#" class="font-serif font-medium text-3xl tracking-wide text-richGold flex flex-col leading-none mb-6">
+                        <span class="tracking-widest">REVERIE</span>
+                    </a>
+                    <p class="font-sans text-sm text-paleGold/70 font-light max-w-xs">Authors of timeless elegance. Designing the world's most exclusive gatherings since 2011.</p>
+                </div>
+                
+                <div class="flex flex-col items-center md:items-start">
+                    <h4 class="font-serif text-xl italic text-richGold mb-6">Our Ateliers</h4>
+                    <ul class="font-sans text-sm text-paleGold/70 font-light space-y-3">
+                        <li>New York, NY</li>
+                        <li>London, UK</li>
+                        <li>Paris, FR</li>
+                    </ul>
+                </div>
+
+                <div class="flex flex-col items-center md:items-start">
+                    <h4 class="font-serif text-xl italic text-richGold mb-6">Correspond</h4>
+                    <ul class="font-sans text-sm text-paleGold/70 font-light space-y-3 mb-6">
+                        <li>concierge@reverie-events.com</li>
+                        <li>+1 (800) 555-0199</li>
+                    </ul>
+                    <div class="flex gap-6">
+                        <a href="#" class="text-paleGold/70 hover:text-richGold transition-colors"><i data-lucide="instagram" stroke-width="1" class="w-5 h-5"></i></a>
+                        <a href="#" class="text-paleGold/70 hover:text-richGold transition-colors"><i data-lucide="twitter" stroke-width="1" class="w-5 h-5"></i></a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center text-[0.65rem] font-sans uppercase tracking-[0.2em] text-paleGold/50">
+                <p>&copy; 2026 Reverie Event Design LLC.</p>
+                <div class="flex gap-8 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-richGold transition-colors">Privacy</a>
+                    <a href="#" class="hover:text-richGold transition-colors">Terms</a>
+                </div>
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // --------------------------------------------------------
+        // THREE.JS - GOLDEN ASTROLABE / KINETIC SCULPTURE
+        // --------------------------------------------------------
+        const initThreeJS = () => {
+            const container = document.getElementById('webgl-container');
+            
+            const scene = new THREE.Scene();
+            
+            const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 25;
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setClearColor(0x000000, 0); // Transparent to show CSS background
+            container.appendChild(renderer.domElement);
+
+            // Create Golden Rings (Art Deco Astrolabe style)
+            const ringGroup = new THREE.Group();
+            scene.add(ringGroup);
+
+            const rings = [];
+            const ringCount = 4;
+            
+            // Rich gold material
+            const material = new THREE.MeshStandardMaterial({ 
+                color: 0xC5A059, 
+                metalness: 0.7,
+                roughness: 0.2,
+                transparent: true,
+                opacity: 0.8
+            });
+
+            for(let i = 0; i < ringCount; i++) {
+                // TorusGeometry(radius, tube, radialSegments, tubularSegments)
+                const geometry = new THREE.TorusGeometry(8 + (i * 2.5), 0.05, 16, 100);
+                const ring = new THREE.Mesh(geometry, material);
+                
+                // Initial random rotation
+                ring.rotation.x = Math.random() * Math.PI;
+                ring.rotation.y = Math.random() * Math.PI;
+                
+                // Custom animation speeds for each ring
+                ring.userData = {
+                    rx: (Math.random() - 0.5) * 0.005,
+                    ry: (Math.random() - 0.5) * 0.005,
+                    rz: (Math.random() - 0.5) * 0.005
+                };
+
+                ringGroup.add(ring);
+                rings.push(ring);
+            }
+
+            // Lighting to highlight the gold
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+
+            const pointLight = new THREE.PointLight(0xffffff, 1);
+            pointLight.position.set(10, 10, 10);
+            scene.add(pointLight);
+            
+            const pointLight2 = new THREE.PointLight(0xC5A059, 0.8);
+            pointLight2.position.set(-10, -10, 10);
+            scene.add(pointLight2);
+
+            // Subtle mouse interaction
+            let mouseX = 0;
+            let mouseY = 0;
+            const windowHalfX = window.innerWidth / 2;
+            const windowHalfY = window.innerHeight / 2;
+
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX - windowHalfX) * 0.0005;
+                mouseY = (event.clientY - windowHalfY) * 0.0005;
+            });
+
+            // Animation Loop
+            const animate = () => {
+                requestAnimationFrame(animate);
+
+                // Slowly rotate individual rings
+                rings.forEach(ring => {
+                    ring.rotation.x += ring.userData.rx;
+                    ring.rotation.y += ring.userData.ry;
+                    ring.rotation.z += ring.userData.rz;
+                });
+
+                // Gently rotate the entire group and follow mouse slightly
+                ringGroup.rotation.x += (mouseY - ringGroup.rotation.x) * 0.05;
+                ringGroup.rotation.y += (mouseX - ringGroup.rotation.y) * 0.05;
+                
+                // Very slow continuous spin
+                ringGroup.rotation.z += 0.001;
+
+                renderer.render(scene, camera);
+            };
+
+            animate();
+
+            // Resize handler
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        };
+
+        // --------------------------------------------------------
+        // GSAP - ELEGANT VINTAGE ANIMATIONS
+        // --------------------------------------------------------
+        const initGSAP = () => {
+            gsap.registerPlugin(ScrollTrigger);
+
+            // Sticky Navbar styling
+            const navbar = document.getElementById('navbar');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('shadow-md');
+                } else {
+                    navbar.classList.remove('shadow-md');
+                }
+            });
+
+            // Smooth, slow fade ups
+            gsap.utils.toArray('.gs-reveal').forEach(function(elem) {
+                gsap.fromTo(elem, 
+                    { y: 30, opacity: 0 }, 
+                    {
+                        y: 0, 
+                        opacity: 1, 
+                        duration: 1.5, 
+                        ease: "power2.out",
+                        scrollTrigger: {
+                            trigger: elem,
+                            start: "top 85%",
+                        }
+                    }
+                );
+            });
+
+            // Higher distance fade up for cards
+            gsap.utils.toArray('.gs-reveal-up').forEach(function(elem) {
+                gsap.fromTo(elem, 
+                    { y: 60, opacity: 0 }, 
+                    {
+                        y: 0, 
+                        opacity: 1, 
+                        duration: 1.5, 
+                        ease: "power2.out",
+                        scrollTrigger: {
+                            trigger: elem,
+                            start: "top 85%",
+                        }
+                    }
+                );
+            });
+        };
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                initThreeJS();
+                initGSAP();
+            }, 100);
+        });
+
+    </script>
+</body>
+</html>

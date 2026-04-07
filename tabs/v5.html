@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VRTX | Next-Gen IRL Experiences</title>
+    
+    <!-- Fonts: Syne (Aggressive Display) & Space Mono (Tech/Utility) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@600;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Space Mono', 'monospace'],
+                        display: ['Syne', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: '#050505',
+                        acid: '#CCFF00',
+                        hyper: '#FF0055',
+                        cyber: '#00F0FF',
+                        surface: '#111111'
+                    },
+                    boxShadow: {
+                        'brutal': '6px 6px 0px 0px rgba(204, 255, 0, 1)',
+                        'brutal-hyper': '6px 6px 0px 0px rgba(255, 0, 85, 1)',
+                        'brutal-cyber': '6px 6px 0px 0px rgba(0, 240, 255, 1)',
+                        'brutal-white': '6px 6px 0px 0px rgba(255, 255, 255, 1)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            background-color: #050505;
+            color: #FFFFFF;
+            overflow-x: hidden;
+            cursor: none; /* Custom cursor */
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Noise Overlay */
+        .noise-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Custom Cursor */
+        .cursor-dot, .cursor-outline {
+            position: fixed;
+            top: 0; left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        .cursor-dot {
+            width: 8px; height: 8px;
+            background-color: #CCFF00;
+        }
+        .cursor-outline {
+            width: 40px; height: 40px;
+            border: 1px solid #CCFF00;
+            transition: width 0.2s, height 0.2s, border-color 0.2s, background-color 0.2s;
+        }
+        .cursor-hover .cursor-outline {
+            width: 60px; height: 60px;
+            background-color: rgba(204, 255, 0, 0.1);
+            border-color: #FF0055;
+            mix-blend-mode: difference;
+        }
+
+        /* Text Selection */
+        ::selection { background: #CCFF00; color: #000; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 12px; }
+        ::-webkit-scrollbar-track { background: #050505; border-left: 1px solid #333; }
+        ::-webkit-scrollbar-thumb { background: #333; border: 1px solid #050505; }
+        ::-webkit-scrollbar-thumb:hover { background: #CCFF00; }
+
+        #webgl-container {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1; pointer-events: none;
+        }
+
+        /* Outline Text */
+        .text-outline {
+            -webkit-text-stroke: 1px #FFF;
+            color: transparent;
+        }
+        .text-outline-acid {
+            -webkit-text-stroke: 1px #CCFF00;
+            color: transparent;
+        }
+
+        /* Marquee */
+        .marquee {
+            white-space: nowrap;
+            overflow: hidden;
+            display: flex;
+        }
+        .marquee-content {
+            display: flex;
+            animation: marquee 15s linear infinite;
+        }
+        .marquee-content.reverse {
+            animation: marquee-reverse 15s linear infinite;
+        }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        @keyframes marquee-reverse { 0% { transform: translateX(-50%); } 100% { transform: translateX(0); } }
+
+        /* Neo-Brutalist Components */
+        .brutal-border {
+            border: 2px solid #FFF;
+        }
+        .brutal-btn {
+            border: 2px solid #FFF;
+            transition: all 0.2s ease-out;
+            position: relative;
+            background: #050505;
+        }
+        .brutal-btn:hover {
+            transform: translate(-4px, -4px);
+            box-shadow: 6px 6px 0px 0px #CCFF00;
+            color: #CCFF00;
+            border-color: #CCFF00;
+        }
+
+        /* Rotating Badge */
+        .rotating-badge {
+            animation: spin 10s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* Grid Background Overlay */
+        .grid-bg {
+            background-size: 50px 50px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+        }
+    </style>
+</head>
+<body class="selection:bg-acid selection:text-black grid-bg relative">
+
+    <div class="noise-bg"></div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-outline" id="cursor-outline"></div>
+
+    <!-- 3D Wireframe Background -->
+    <div id="webgl-container"></div>
+
+    <!-- Nav -->
+    <nav class="fixed w-full z-40 top-0 border-b-2 border-white/20 bg-dark/80 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="font-display font-extrabold text-3xl tracking-tighter text-acid hover-target">
+                VRTX<span class="text-white">_</span>
+            </a>
+            
+            <div class="hidden md:flex space-x-8 text-sm font-bold uppercase tracking-widest text-white">
+                <a href="#vibe" class="hover:text-hyper transition-colors hover-target">The Vibe</a>
+                <a href="#drops" class="hover:text-cyber transition-colors hover-target">Drops</a>
+                <a href="#roster" class="hover:text-acid transition-colors hover-target">Roster</a>
+            </div>
+
+            <a href="#connect" class="px-6 py-2 brutal-btn font-bold uppercase tracking-widest text-sm hover-target hidden sm:block">
+                Tap In
+            </a>
+        </div>
+    </nav>
+
+    <main class="relative z-10 w-full">
+
+        <!-- Hero Section -->
+        <section class="min-h-screen flex flex-col justify-center px-6 lg:px-12 pt-20 relative overflow-hidden">
+            <div class="max-w-7xl mx-auto w-full relative z-10">
+                
+                <!-- Floating Sticker -->
+                <div class="absolute top-10 right-10 md:right-20 w-32 h-32 bg-hyper rounded-full flex items-center justify-center brutal-border rotating-badge z-20 hidden md:flex hover-target">
+                    <span class="font-display font-extrabold text-center leading-none text-xl rotate-12">100%<br>IRL<br>VIBES</span>
+                </div>
+
+                <div class="flex flex-col items-start max-w-5xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 bg-acid text-black font-bold uppercase tracking-widest text-xs mb-6 brutal-border gs-reveal">
+                        <span class="w-2 h-2 bg-black rounded-full animate-pulse"></span> Systems Online
+                    </div>
+                    
+                    <h1 class="font-display font-extrabold text-6xl md:text-8xl lg:text-[10rem] leading-[0.85] tracking-tighter uppercase mb-6 flex flex-col w-full">
+                        <span class="gs-reveal delay-100" data-text="CURATING">CURATING</span>
+                        <span class="text-outline hover:text-outline-acid transition-colors duration-300 gs-reveal delay-200 w-full break-all" data-text="THE NOW.">THE NOW.</span>
+                    </h1>
+                    
+                    <p class="font-sans text-lg md:text-xl text-gray-400 max-w-lg mb-10 gs-reveal delay-300 border-l-2 border-acid pl-4">
+                        We build high-velocity, shareable, and chaotic-good experiences for brands that want to break the internet. No boring corporate mixers allowed.
+                    </p>
+                    
+                    <a href="#connect" class="px-10 py-5 brutal-btn bg-acid text-black border-acid hover:bg-dark hover:text-acid font-display font-extrabold text-2xl uppercase hover-target gs-reveal delay-400 flex items-center gap-4">
+                        Drop A Project <i data-lucide="zap" class="w-6 h-6"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Bottom Ticker -->
+            <div class="absolute bottom-0 left-0 w-full border-y-2 border-white/20 bg-dark py-3 marquee">
+                <div class="marquee-content font-sans font-bold text-sm tracking-widest uppercase text-acid flex gap-8">
+                    <span>* NO BASIC VIBES *</span>
+                    <span class="text-white">NEXT-GEN ACTIVATIONS</span>
+                    <span>* NO BASIC VIBES *</span>
+                    <span class="text-white">NEXT-GEN ACTIVATIONS</span>
+                    <span>* NO BASIC VIBES *</span>
+                    <span class="text-white">NEXT-GEN ACTIVATIONS</span>
+                    <span>* NO BASIC VIBES *</span>
+                    <span class="text-white">NEXT-GEN ACTIVATIONS</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- The Vibe (Ethos) -->
+        <section id="vibe" class="py-32 px-6 lg:px-12 relative border-b-2 border-white/20 bg-dark">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12">
+                <div class="lg:col-span-5 gs-reveal">
+                    <h2 class="font-display font-extrabold text-5xl md:text-7xl uppercase leading-none mb-6 text-hyper">
+                        Death to<br>the<br>Panel<br>Discussion.
+                    </h2>
+                    <div class="w-full h-2 bg-hyper mb-8"></div>
+                </div>
+                <div class="lg:col-span-7 gs-reveal delay-200 text-lg md:text-xl text-gray-300 font-sans space-y-6">
+                    <p>Gen Z doesn't want another branded photo booth. They want exclusivity, hyper-sensory environments, and genuine cultural moments.</p>
+                    <p>VRTX operates at the intersection of music, fashion, tech, and internet culture. We engineer physical spaces that translate seamlessly into digital virality.</p>
+                    <p class="font-bold text-acid text-2xl pt-4">If it's not a movie, we're not doing it.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Drops / Services Grid -->
+        <section id="drops" class="py-32 px-6 lg:px-12 relative bg-surface">
+            <!-- Background aesthetic element -->
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-hyper/20 rounded-full blur-[120px] pointer-events-none"></div>
+
+            <div class="max-w-7xl mx-auto relative z-10">
+                <h2 class="font-display font-extrabold text-5xl md:text-6xl uppercase tracking-tighter mb-16 text-center text-outline-acid gs-reveal">Our Arsenal</h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Card 1 -->
+                    <div class="bg-dark p-8 brutal-border hover:shadow-brutal transition-all duration-300 group hover-target gs-reveal">
+                        <div class="flex justify-between items-start mb-16">
+                            <i data-lucide="box" class="w-12 h-12 text-acid group-hover:scale-110 transition-transform"></i>
+                            <span class="text-xs font-bold uppercase border border-white/20 px-2 py-1 bg-surface">01</span>
+                        </div>
+                        <h3 class="font-display font-extrabold text-4xl uppercase mb-4">Brand Drops & Pop-Ups</h3>
+                        <p class="font-sans text-gray-400 text-sm">Flash retail, secret locations, and immersive product seeding that creates lines around the block and breaks TikTok algorithms.</p>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="bg-dark p-8 brutal-border hover:shadow-brutal-hyper transition-all duration-300 group hover-target gs-reveal delay-100">
+                        <div class="flex justify-between items-start mb-16">
+                            <i data-lucide="music" class="w-12 h-12 text-hyper group-hover:scale-110 transition-transform"></i>
+                            <span class="text-xs font-bold uppercase border border-white/20 px-2 py-1 bg-surface">02</span>
+                        </div>
+                        <h3 class="font-display font-extrabold text-4xl uppercase mb-4">Secret Ragers</h3>
+                        <p class="font-sans text-gray-400 text-sm">Underground parties, influencer-only afters, and invite-only experiences with curated lineups and unhinged production value.</p>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="bg-dark p-8 brutal-border hover:shadow-brutal-cyber transition-all duration-300 group hover-target gs-reveal">
+                        <div class="flex justify-between items-start mb-16">
+                            <i data-lucide="monitor-play" class="w-12 h-12 text-cyber group-hover:scale-110 transition-transform"></i>
+                            <span class="text-xs font-bold uppercase border border-white/20 px-2 py-1 bg-surface">03</span>
+                        </div>
+                        <h3 class="font-display font-extrabold text-4xl uppercase mb-4">Creator Retreats</h3>
+                        <p class="font-sans text-gray-400 text-sm">Highly aesthetic, content-optimized getaways designed specifically for streamers, YouTubers, and the creator economy.</p>
+                    </div>
+
+                    <!-- Card 4 -->
+                    <div class="bg-dark p-8 brutal-border hover:shadow-brutal-white transition-all duration-300 group hover-target gs-reveal delay-100">
+                        <div class="flex justify-between items-start mb-16">
+                            <i data-lucide="zap" class="w-12 h-12 text-white group-hover:scale-110 transition-transform"></i>
+                            <span class="text-xs font-bold uppercase border border-white/20 px-2 py-1 bg-surface">04</span>
+                        </div>
+                        <h3 class="font-display font-extrabold text-4xl uppercase mb-4">Festival Activations</h3>
+                        <p class="font-sans text-gray-400 text-sm">Dominating the festival grounds with interactive architecture, AR integrations, and stages that pull the entire crowd.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Visual Break / Big Kinetic Text -->
+        <section class="py-20 bg-acid text-black overflow-hidden flex flex-col gap-2 transform -skew-y-3 relative z-20 border-y-4 border-black shadow-[0_0_50px_rgba(204,255,0,0.4)]">
+            <div class="marquee hover-target">
+                <div class="marquee-content font-display font-extrabold text-7xl md:text-9xl uppercase tracking-tighter flex gap-8">
+                    <span>HYPE IS A COMMODITY.</span><i data-lucide="skull" class="w-20 h-20 self-center"></i>
+                    <span>HYPE IS A COMMODITY.</span><i data-lucide="skull" class="w-20 h-20 self-center"></i>
+                </div>
+            </div>
+            <div class="marquee hover-target">
+                <div class="marquee-content reverse font-display font-extrabold text-7xl md:text-9xl uppercase tracking-tighter flex gap-8 text-outline" style="-webkit-text-stroke: 2px #000;">
+                    <span>WE ARE THE PLUG.</span><i data-lucide="flame" class="w-20 h-20 self-center"></i>
+                    <span>WE ARE THE PLUG.</span><i data-lucide="flame" class="w-20 h-20 self-center"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats / Roster -->
+        <section id="roster" class="py-32 px-6 lg:px-12 bg-dark">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 border-b-2 border-white/20 pb-16 mb-16">
+                    <div class="gs-reveal">
+                        <p class="font-display font-extrabold text-5xl md:text-7xl text-cyber mb-2">5M+</p>
+                        <p class="font-sans font-bold text-xs uppercase tracking-widest text-gray-500">Impressions Generated</p>
+                    </div>
+                    <div class="gs-reveal delay-100">
+                        <p class="font-display font-extrabold text-5xl md:text-7xl text-hyper mb-2">100</p>
+                        <p class="font-sans font-bold text-xs uppercase tracking-widest text-gray-500">Activations Dropped</p>
+                    </div>
+                    <div class="gs-reveal delay-200">
+                        <p class="font-display font-extrabold text-5xl md:text-7xl text-acid mb-2">12</p>
+                        <p class="font-sans font-bold text-xs uppercase tracking-widest text-gray-500">Global Cities</p>
+                    </div>
+                    <div class="gs-reveal delay-300">
+                        <p class="font-display font-extrabold text-5xl md:text-7xl text-white mb-2">∞</p>
+                        <p class="font-sans font-bold text-xs uppercase tracking-widest text-gray-500">Vibrations</p>
+                    </div>
+                </div>
+
+                <div class="text-center gs-reveal">
+                    <p class="font-sans font-bold text-sm uppercase tracking-widest text-gray-500 mb-8">Brands we've manipulated algorithms for</p>
+                    <div class="flex flex-wrap justify-center gap-6 md:gap-12 opacity-50 grayscale hover:grayscale-0 transition-all duration-500">
+                        <div class="font-display font-extrabold text-3xl hover:text-hyper cursor-pointer">HYPERLINK</div>
+                        <div class="font-display font-extrabold text-3xl hover:text-cyber cursor-pointer">SYNDICATE</div>
+                        <div class="font-display font-extrabold text-3xl hover:text-acid cursor-pointer">NEURO</div>
+                        <div class="font-display font-extrabold text-3xl hover:text-white cursor-pointer">VOID_</div>
+                        <div class="font-display font-extrabold text-3xl hover:text-hyper cursor-pointer">OASIS</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA / Inquiry -->
+        <section id="connect" class="py-32 px-6 lg:px-12 bg-hyper text-black relative overflow-hidden">
+            <div class="grid-bg absolute inset-0 opacity-20 pointer-events-none"></div>
+            
+            <div class="max-w-4xl mx-auto relative z-10 text-center">
+                <h2 class="font-display font-extrabold text-5xl md:text-8xl uppercase tracking-tighter mb-8 gs-reveal">
+                    Ready to Break <br>The Internet?
+                </h2>
+                
+                <form class="bg-dark p-8 md:p-12 brutal-border text-white text-left mt-12 gs-reveal delay-100 mx-auto max-w-2xl hover-target" onsubmit="event.preventDefault(); alert('TRANSMISSION SENT.');">
+                    <div class="mb-6 border-b-2 border-white/20 pb-4">
+                        <p class="font-sans font-bold text-acid text-sm uppercase">Secure Channel _ Open</p>
+                    </div>
+                    
+                    <div class="space-y-6 font-sans">
+                        <div>
+                            <label class="block text-xs font-bold uppercase mb-2 text-gray-400">Alias / Brand</label>
+                            <input type="text" class="w-full bg-surface border-2 border-white/10 p-3 focus:border-hyper focus:outline-none transition-colors text-white" required>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase mb-2 text-gray-400">Comms Link (Email)</label>
+                            <input type="email" class="w-full bg-surface border-2 border-white/10 p-3 focus:border-hyper focus:outline-none transition-colors text-white" required>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase mb-2 text-gray-400">The Vision (Brief)</label>
+                            <textarea rows="4" class="w-full bg-surface border-2 border-white/10 p-3 focus:border-hyper focus:outline-none transition-colors text-white resize-none" placeholder="Don't hold back..." required></textarea>
+                        </div>
+                        <button type="submit" class="w-full py-4 bg-acid text-black font-display font-extrabold text-xl uppercase brutal-btn border-acid hover:bg-white hover:border-white transition-all">
+                            Initialize Protocol
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-dark py-12 px-6 lg:px-12 border-t-2 border-white/20 text-center md:text-left">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+                <div>
+                    <a href="#" class="font-display font-extrabold text-4xl tracking-tighter text-white">
+                        VRTX<span class="text-acid">_</span>
+                    </a>
+                    <p class="font-sans text-xs text-gray-500 uppercase mt-2">Engineering Culture Since 2024</p>
+                </div>
+                
+                <div class="flex gap-8 font-sans font-bold text-sm uppercase tracking-widest text-white">
+                    <a href="#" class="hover:text-hyper transition-colors hover-target">IG</a>
+                    <a href="#" class="hover:text-cyber transition-colors hover-target">TikTok</a>
+                    <a href="#" class="hover:text-acid transition-colors hover-target">X</a>
+                </div>
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // --------------------------------------------------------
+        // CUSTOM CURSOR LOGIC
+        // --------------------------------------------------------
+        const initCursor = () => {
+            const cursorDot = document.getElementById('cursor-dot');
+            const cursorOutline = document.getElementById('cursor-outline');
+            const hoverTargets = document.querySelectorAll('.hover-target, a, button, input, textarea');
+
+            let mouseX = 0; let mouseY = 0;
+            let outlineX = 0; let outlineY = 0;
+
+            window.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+                
+                // Dot follows instantly
+                cursorDot.style.left = `${mouseX}px`;
+                cursorDot.style.top = `${mouseY}px`;
+            });
+
+            // Loop for smooth outline following
+            const renderCursor = () => {
+                outlineX += (mouseX - outlineX) * 0.2;
+                outlineY += (mouseY - outlineY) * 0.2;
+                
+                cursorOutline.style.left = `${outlineX}px`;
+                cursorOutline.style.top = `${outlineY}px`;
+                
+                requestAnimationFrame(renderCursor);
+            };
+            requestAnimationFrame(renderCursor);
+
+            // Hover effects
+            hoverTargets.forEach(target => {
+                target.addEventListener('mouseenter', () => {
+                    document.body.classList.add('cursor-hover');
+                });
+                target.addEventListener('mouseleave', () => {
+                    document.body.classList.remove('cursor-hover');
+                });
+            });
+        };
+
+        // --------------------------------------------------------
+        // THREE.JS - CYBER WIREFRAME KNOT
+        // --------------------------------------------------------
+        const initThreeJS = () => {
+            const container = document.getElementById('webgl-container');
+            
+            const scene = new THREE.Scene();
+            
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 30;
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            // Create a complex Torus Knot
+            const geometry = new THREE.TorusKnotGeometry(10, 2.5, 200, 32);
+            
+            // Wireframe material glowing acid green
+            const material = new THREE.MeshBasicMaterial({ 
+                color: 0xCCFF00, 
+                wireframe: true,
+                transparent: true,
+                opacity: 0.3
+            });
+
+            const knot = new THREE.Mesh(geometry, material);
+            scene.add(knot);
+
+            // Mouse interaction for aggressive rotation
+            let mouseX = 0;
+            let mouseY = 0;
+            let targetX = 0;
+            let targetY = 0;
+            
+            const windowHalfX = window.innerWidth / 2;
+            const windowHalfY = window.innerHeight / 2;
+
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX - windowHalfX);
+                mouseY = (event.clientY - windowHalfY);
+            });
+
+            // Animation Loop
+            const clock = new THREE.Clock();
+            let scrollY = 0;
+            
+            window.addEventListener('scroll', () => {
+                scrollY = window.scrollY;
+            });
+
+            const animate = () => {
+                requestAnimationFrame(animate);
+
+                const time = clock.getElapsedTime();
+
+                // Aggressive spinning mixed with time
+                targetX = mouseX * 0.001;
+                targetY = mouseY * 0.001;
+                
+                // Constant chaotic rotation
+                knot.rotation.x += 0.005 + (targetY * 0.1);
+                knot.rotation.y += 0.005 + (targetX * 0.1);
+                
+                // Color shifting based on scroll position (Acid to Hyper to Cyber)
+                if (scrollY > 1000) {
+                    material.color.setHex(0x00F0FF); // Cyber
+                } else if (scrollY > 400) {
+                    material.color.setHex(0xFF0055); // Hyper
+                } else {
+                    material.color.setHex(0xCCFF00); // Acid
+                }
+
+                // Camera pulse effect
+                camera.position.z = 30 + Math.sin(time * 2) * 2;
+
+                renderer.render(scene, camera);
+            };
+
+            animate();
+
+            // Resize handler
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        };
+
+        // --------------------------------------------------------
+        // GSAP - SNAPPY BRUTALIST ANIMATIONS
+        // --------------------------------------------------------
+        const initGSAP = () => {
+            gsap.registerPlugin(ScrollTrigger);
+
+            // Hacker text scramble effect on load for main heading
+            const scrambleText = () => {
+                const elements = document.querySelectorAll('[data-text]');
+                const chars = '!<>-_\\/[]{}—=+*^?#________';
+                
+                elements.forEach(el => {
+                    const originalText = el.getAttribute('data-text');
+                    let iteration = 0;
+                    let interval = setInterval(() => {
+                        el.innerText = originalText
+                            .split('')
+                            .map((letter, index) => {
+                                if(index < iteration) {
+                                    return originalText[index];
+                                }
+                                return chars[Math.floor(Math.random() * chars.length)];
+                            })
+                            .join('');
+                        
+                        if(iteration >= originalText.length){ 
+                            clearInterval(interval);
+                        }
+                        iteration += 1 / 3; 
+                    }, 30);
+                });
+            };
+            
+            // Wait slightly then scramble
+            setTimeout(scrambleText, 500);
+
+            // Snappy Pop-ups
+            gsap.utils.toArray('.gs-reveal').forEach(function(elem) {
+                gsap.fromTo(elem, 
+                    { y: 50, scale: 0.95, opacity: 0 }, 
+                    {
+                        y: 0, 
+                        scale: 1,
+                        opacity: 1, 
+                        duration: 0.6, 
+                        ease: "back.out(1.5)", // Bouncy brutal feel
+                        scrollTrigger: {
+                            trigger: elem,
+                            start: "top 90%",
+                        }
+                    }
+                );
+            });
+        };
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if touch device to disable custom cursor logic for mobile
+            if (!matchMedia('(pointer:coarse)').matches) {
+                initCursor();
+            } else {
+                // Hide custom cursor elements on mobile
+                document.getElementById('cursor-dot').style.display = 'none';
+                document.getElementById('cursor-outline').style.display = 'none';
+                document.body.style.cursor = 'auto';
+            }
+            
+            setTimeout(() => {
+                initThreeJS();
+                initGSAP();
+            }, 100);
+        });
+
+    </script>
+</body>
+</html>

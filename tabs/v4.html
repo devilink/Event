@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Opal & Muse | Aesthetic Event Design</title>
+    
+    <!-- Fonts: Editorial Serif and Clean Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        serif: ['Fraunces', 'serif'],
+                    },
+                    colors: {
+                        alabaster: '#F9F8F5',
+                        ink: '#1C1917',
+                        blush: '#F3D2C1',
+                        sage: '#C5D8C1',
+                        lilac: '#D4C4FB',
+                        peach: '#FEE0D2',
+                        glass: 'rgba(255, 255, 255, 0.4)'
+                    },
+                    animation: {
+                        'spin-slow': 'spin 15s linear infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            background-color: #F9F8F5;
+            color: #1C1917;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        #webgl-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none; 
+        }
+
+        /* Aesthetic custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #F9F8F5; }
+        ::-webkit-scrollbar-thumb { background: #D4C4FB; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #C5D8C1; }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(28, 25, 23, 0.03);
+        }
+
+        .btn-pill {
+            background-color: #1C1917;
+            color: #F9F8F5;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-pill:hover {
+            transform: scale(1.05);
+            background-color: #D4C4FB;
+            color: #1C1917;
+        }
+
+        /* Marquee styles */
+        .marquee-container {
+            display: flex;
+            width: 200%;
+            animation: marquee 20s linear infinite;
+        }
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Bento Hover Effects */
+        .bento-card {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .bento-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(28, 25, 23, 0.05);
+        }
+        .bento-card:hover .bento-arrow {
+            transform: translate(4px, -4px);
+        }
+
+        /* Organic Gradient blobs for CSS fallback/accents */
+        .blob-bg {
+            position: absolute;
+            filter: blur(60px);
+            opacity: 0.6;
+            z-index: -1;
+            border-radius: 50%;
+            animation: float 10s ease-in-out infinite alternate;
+        }
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, -30px) scale(1.1); }
+        }
+    </style>
+</head>
+<body class="selection:bg-lilac selection:text-ink relative">
+
+    <!-- 3D Liquid Orb Background -->
+    <div id="webgl-container"></div>
+
+    <!-- Soft CSS Glows to blend with 3D -->
+    <div class="blob-bg w-[40vw] h-[40vw] bg-peach/40 top-0 left-[-10vw]"></div>
+    <div class="blob-bg w-[30vw] h-[30vw] bg-lilac/40 top-[20vh] right-[-5vw]" style="animation-delay: -5s;"></div>
+
+    <!-- Floating Navbar -->
+    <nav class="fixed w-full z-50 transition-all duration-500 top-4 px-4 sm:px-8">
+        <div class="max-w-5xl mx-auto glass-panel rounded-full px-6 py-4 flex justify-between items-center transition-transform duration-500" id="nav-inner">
+            <a href="#" class="font-serif font-medium text-2xl tracking-tight text-ink flex items-center gap-2">
+                Opal & Muse
+            </a>
+            
+            <div class="hidden md:flex space-x-10 text-xs font-semibold tracking-widest uppercase text-ink/70">
+                <a href="#ethos" class="hover:text-ink transition-colors">Ethos</a>
+                <a href="#curation" class="hover:text-ink transition-colors">Curation</a>
+                <a href="#archive" class="hover:text-ink transition-colors">Archive</a>
+            </div>
+
+            <a href="#inquire" class="px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-widest btn-pill hidden sm:block">
+                Inquire
+            </a>
+        </div>
+    </nav>
+
+    <main class="relative z-10 w-full overflow-hidden">
+
+        <!-- Hero Section -->
+        <section class="min-h-screen flex flex-col justify-center pt-32 pb-20 px-6 lg:px-12 relative">
+            <div class="max-w-7xl mx-auto w-full">
+                <div class="flex flex-col items-center text-center">
+                    <p class="text-xs font-semibold uppercase tracking-[0.3em] text-ink/60 mb-8 gs-reveal">Bespoke Event Design Studio</p>
+                    
+                    <h1 class="font-serif text-6xl md:text-8xl lg:text-[9rem] leading-[0.9] text-ink mb-10 gs-reveal delay-100 flex flex-col items-center">
+                        <span class="font-light italic pr-12">designing</span>
+                        <span class="flex items-center gap-4">
+                            beautiful 
+                            <!-- Decorative inline element -->
+                            <span class="hidden md:flex w-24 h-16 rounded-full bg-sage/40 backdrop-blur-md items-center justify-center overflow-hidden border border-white">
+                                <i data-lucide="sparkles" class="w-6 h-6 text-ink"></i>
+                            </span>
+                        </span>
+                        <span class="font-light italic pl-12">moments.</span>
+                    </h1>
+                    
+                    <p class="text-ink/70 text-lg md:text-xl font-medium max-w-xl mx-auto mb-12 gs-reveal delay-200">
+                        We blend contemporary aesthetics with timeless romance to curate events that feel effortlessly chic and deeply personal.
+                    </p>
+                    
+                    <a href="#archive" class="w-32 h-32 rounded-full glass-panel flex flex-col items-center justify-center gap-2 hover:bg-white/60 transition-all duration-300 gs-reveal delay-300 group cursor-pointer border-white">
+                        <span class="text-xs font-bold uppercase tracking-widest text-ink">Explore</span>
+                        <i data-lucide="arrow-down-right" class="w-5 h-5 text-ink group-hover:rotate-[-45deg] transition-transform duration-500"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Infinite Marquee -->
+        <div class="w-full py-6 border-y border-ink/5 bg-white/30 backdrop-blur-sm overflow-hidden flex transform -rotate-1 scale-110">
+            <div class="marquee-container text-ink opacity-80">
+                <div class="flex items-center gap-8 px-4 font-serif text-3xl italic">
+                    <span>artful curation</span> <i data-lucide="asterisk" class="w-6 h-6 text-lilac"></i>
+                    <span>seamless execution</span> <i data-lucide="asterisk" class="w-6 h-6 text-peach"></i>
+                    <span>sensory design</span> <i data-lucide="asterisk" class="w-6 h-6 text-sage"></i>
+                    <span>modern elegance</span> <i data-lucide="asterisk" class="w-6 h-6 text-lilac"></i>
+                </div>
+                <div class="flex items-center gap-8 px-4 font-serif text-3xl italic">
+                    <span>artful curation</span> <i data-lucide="asterisk" class="w-6 h-6 text-lilac"></i>
+                    <span>seamless execution</span> <i data-lucide="asterisk" class="w-6 h-6 text-peach"></i>
+                    <span>sensory design</span> <i data-lucide="asterisk" class="w-6 h-6 text-sage"></i>
+                    <span>modern elegance</span> <i data-lucide="asterisk" class="w-6 h-6 text-lilac"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ethos / About -->
+        <section id="ethos" class="py-32 px-6 lg:px-12 relative">
+            <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div class="order-2 lg:order-1 relative gs-reveal-left">
+                    <div class="aspect-[4/5] w-full max-w-md mx-auto rounded-[2.5rem] overflow-hidden bg-gradient-to-tr from-peach/40 via-lilac/30 to-sage/40 relative">
+                        <div class="absolute inset-0 backdrop-blur-[2px]"></div>
+                        <!-- Abstract placeholder aesthetic -->
+                        <div class="absolute inset-0 flex items-center justify-center opacity-40 mix-blend-overlay">
+                            <div class="w-[150%] h-[150%] bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-white via-transparent to-transparent animate-spin-slow"></div>
+                        </div>
+                        <div class="absolute bottom-6 left-6 right-6 glass-panel rounded-2xl p-6 text-ink">
+                            <p class="font-serif italic text-2xl mb-2">"Simplicity is the ultimate sophistication."</p>
+                            <p class="text-xs uppercase tracking-widest font-bold">The Studio</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="order-1 lg:order-2 gs-reveal-right">
+                    <h2 class="font-serif text-5xl md:text-6xl mb-8 leading-tight">
+                        A departure from <br>
+                        <span class="italic text-ink/50">the ordinary.</span>
+                    </h2>
+                    <p class="text-lg text-ink/70 mb-6 font-medium leading-relaxed">
+                        Opal & Muse was founded for the modern aesthete. We strip away outdated traditions to make room for authentic, design-forward celebrations.
+                    </p>
+                    <p class="text-base text-ink/60 mb-10 leading-relaxed">
+                        Every texture, tone, and spatial layout is intentionally selected. We treat your event like an editorial spread—visually captivating, flawlessly styled, and effortlessly engaging.
+                    </p>
+                    <div class="flex gap-12 border-t border-ink/10 pt-8">
+                        <div>
+                            <p class="font-serif text-4xl mb-1">40+</p>
+                            <p class="text-xs uppercase tracking-widest font-bold text-ink/50">Vogue Features</p>
+                        </div>
+                        <div>
+                            <p class="font-serif text-4xl mb-1">Global</p>
+                            <p class="text-xs uppercase tracking-widest font-bold text-ink/50">Destinations</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bento Box Services -->
+        <section id="curation" class="py-24 px-6 lg:px-12">
+            <div class="max-w-7xl mx-auto">
+                <div class="mb-16 gs-reveal">
+                    <p class="text-xs font-semibold uppercase tracking-[0.3em] text-ink/50 mb-4">Our Expertise</p>
+                    <h2 class="font-serif text-5xl md:text-6xl text-ink">Curated <span class="italic font-light">Services</span></h2>
+                </div>
+
+                <!-- Bento Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 auto-rows-[250px] gap-6">
+                    
+                    <!-- Large Card (Spans 2 columns, 2 rows on desktop) -->
+                    <div class="bento-card md:col-span-2 md:row-span-2 rounded-[2rem] p-8 md:p-12 relative overflow-hidden group bg-white border border-ink/5 flex flex-col justify-end gs-reveal-up">
+                        <div class="absolute inset-0 bg-gradient-to-br from-lilac/20 to-transparent opacity-50"></div>
+                        <div class="absolute top-8 right-8 w-14 h-14 rounded-full bg-white flex items-center justify-center shadow-sm">
+                            <i data-lucide="rings" class="w-6 h-6 text-ink/50"></i>
+                        </div>
+                        <div class="relative z-10">
+                            <h3 class="font-serif text-4xl md:text-5xl mb-4">Weddings & Elopements</h3>
+                            <p class="text-ink/70 text-lg max-w-md mb-8">Comprehensive design and planning for the design-conscious couple. From breathtaking destination venues to intimate city micro-weddings.</p>
+                            <a href="#" class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest hover:text-lilac transition-colors">
+                                Discover More <i data-lucide="arrow-up-right" class="w-4 h-4 bento-arrow transition-transform"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Medium Card 1 -->
+                    <div class="bento-card rounded-[2rem] p-8 relative overflow-hidden group bg-white border border-ink/5 flex flex-col gs-reveal-up delay-100">
+                        <div class="absolute inset-0 bg-gradient-to-bl from-sage/20 to-transparent opacity-50"></div>
+                        <i data-lucide="building-2" class="w-8 h-8 text-ink/40 mb-auto"></i>
+                        <div class="relative z-10 mt-8">
+                            <h3 class="font-serif text-3xl mb-3">Brand Activations</h3>
+                            <p class="text-ink/60 text-sm mb-6">Immersive, photogenic environments designed to elevate your brand identity.</p>
+                            <a href="#" class="w-10 h-10 rounded-full border border-ink/10 flex items-center justify-center group-hover:bg-ink group-hover:text-white transition-all">
+                                <i data-lucide="arrow-up-right" class="w-4 h-4 bento-arrow"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Medium Card 2 -->
+                    <div class="bento-card rounded-[2rem] p-8 relative overflow-hidden group bg-ink text-white flex flex-col gs-reveal-up delay-200">
+                        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-white/10 to-transparent"></div>
+                        <i data-lucide="glass-water" class="w-8 h-8 text-white/50 mb-auto"></i>
+                        <div class="relative z-10 mt-8">
+                            <h3 class="font-serif text-3xl mb-3">Private Dinners</h3>
+                            <p class="text-white/60 text-sm mb-6">Exquisitely styled tablescapes and curated culinary experiences for milestone celebrations.</p>
+                            <a href="#" class="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center group-hover:bg-white group-hover:text-ink transition-all">
+                                <i data-lucide="arrow-up-right" class="w-4 h-4 bento-arrow"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Wide Card (Spans 3 cols on desktop) -->
+                    <div class="bento-card md:col-span-3 rounded-[2rem] p-8 md:p-12 relative overflow-hidden group glass-panel border-white/60 flex flex-col sm:flex-row justify-between items-center gap-8 gs-reveal-up">
+                        <div>
+                            <h3 class="font-serif text-3xl md:text-4xl mb-2">A la Carte Styling</h3>
+                            <p class="text-ink/70">Need an aesthetic touch without full planning? We offer specialized styling services.</p>
+                        </div>
+                        <a href="#inquire" class="px-8 py-4 rounded-full bg-white text-ink text-xs font-bold uppercase tracking-widest hover:bg-peach transition-colors shadow-sm whitespace-nowrap">
+                            View Menu
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Big Typography / Visual Break -->
+        <section class="py-32 overflow-hidden bg-ink text-alabaster relative">
+            <div class="absolute inset-0 bg-gradient-to-b from-transparent to-ink/50 z-10"></div>
+            <!-- Aesthetic moving mesh gradient background -->
+            <div class="absolute inset-0 opacity-30">
+                <div class="absolute w-[60vw] h-[60vw] bg-lilac rounded-full blur-[100px] -top-[20vw] -left-[10vw] mix-blend-screen animate-[float_15s_ease-in-out_infinite_alternate]"></div>
+                <div class="absolute w-[50vw] h-[50vw] bg-sage rounded-full blur-[100px] bottom-[0] right-[-10vw] mix-blend-screen animate-[float_12s_ease-in-out_infinite_alternate_reverse]"></div>
+            </div>
+            
+            <div class="max-w-7xl mx-auto px-6 lg:px-12 relative z-20 text-center gs-reveal">
+                <i data-lucide="quote" class="w-12 h-12 mx-auto text-white/20 mb-8"></i>
+                <h2 class="font-serif text-4xl md:text-6xl lg:text-7xl leading-tight font-light mb-12">
+                    "They don't just plan events; <br>
+                    <span class="italic text-peach">they sculpt atmospheres.</span> <br>
+                    It felt like stepping into <br>
+                    a living piece of art."
+                </h2>
+                <p class="text-sm uppercase tracking-widest font-bold text-white/50">Emma & James, Lake Como Elopement</p>
+            </div>
+        </section>
+
+        <!-- Archive / Portfolio (Masonry-ish feel) -->
+        <section id="archive" class="py-32 px-6 lg:px-12 bg-white rounded-t-[3rem] -mt-10 relative z-20">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex flex-col md:flex-row justify-between items-end mb-16 gs-reveal">
+                    <div>
+                        <h2 class="font-serif text-5xl md:text-6xl text-ink mb-4">The <span class="italic font-light">Archive</span></h2>
+                        <p class="text-ink/60 text-lg">A curated selection of our favorite aesthetic moments.</p>
+                    </div>
+                    <button class="mt-6 md:mt-0 text-xs font-bold uppercase tracking-widest text-ink border-b border-ink pb-1 hover:text-lilac hover:border-lilac transition-all">
+                        View All Galleries
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
+                    <!-- Gallery Item 1 (Taller) -->
+                    <div class="group cursor-pointer gs-reveal-up">
+                        <div class="aspect-[3/4] w-full rounded-[2rem] overflow-hidden bg-alabaster relative mb-6">
+                            <div class="absolute inset-0 bg-gradient-to-tr from-peach/30 to-sage/20 group-hover:scale-105 transition-transform duration-700"></div>
+                            <div class="absolute inset-0 p-6 flex flex-col justify-end opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-gradient-to-t from-ink/60 to-transparent">
+                                <span class="text-white/80 text-xs uppercase tracking-widest mb-2 block">Tuscany, Italy</span>
+                            </div>
+                        </div>
+                        <h3 class="font-serif text-2xl text-ink mb-1 group-hover:text-lilac transition-colors">Villa Lena Retreat</h3>
+                        <p class="text-sm text-ink/50">Brand Activation</p>
+                    </div>
+
+                    <!-- Gallery Item 2 (Square, pushed down slightly via CSS) -->
+                    <div class="group cursor-pointer gs-reveal-up delay-100 md:mt-24">
+                        <div class="aspect-square w-full rounded-[2rem] overflow-hidden bg-alabaster relative mb-6">
+                            <div class="absolute inset-0 bg-gradient-to-bl from-lilac/30 to-peach/20 group-hover:scale-105 transition-transform duration-700"></div>
+                             <div class="absolute inset-0 p-6 flex flex-col justify-end opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-gradient-to-t from-ink/60 to-transparent">
+                                <span class="text-white/80 text-xs uppercase tracking-widest mb-2 block">Brooklyn, NY</span>
+                            </div>
+                        </div>
+                        <h3 class="font-serif text-2xl text-ink mb-1 group-hover:text-lilac transition-colors">Industrial Elegance</h3>
+                        <p class="text-sm text-ink/50">Micro-Wedding</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Minimalist Contact Section -->
+        <section id="inquire" class="py-32 px-6 lg:px-12 bg-alabaster relative overflow-hidden">
+            <!-- Decorative Large Typography Background -->
+            <div class="absolute -top-10 left-0 w-full overflow-hidden opacity-5 pointer-events-none select-none flex justify-center">
+                <span class="font-serif text-[20vw] leading-none whitespace-nowrap italic">Let's Talk</span>
+            </div>
+
+            <div class="max-w-3xl mx-auto relative z-10 glass-panel rounded-[3rem] p-8 md:p-16 border-white/80 text-center gs-reveal">
+                <h2 class="font-serif text-4xl md:text-5xl text-ink mb-6">Begin the <span class="italic font-light">Conversation</span></h2>
+                <p class="text-ink/60 mb-12 max-w-lg mx-auto">We take on a limited number of commissions each year to ensure uncompromising quality and attention to detail.</p>
+                
+                <form class="space-y-6 text-left" onsubmit="event.preventDefault(); alert('Your inquiry has gracefully entered our inbox.');">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="relative">
+                            <input type="text" id="name" class="peer w-full bg-transparent border-b border-ink/20 py-3 text-ink focus:outline-none focus:border-ink transition-colors placeholder-transparent" placeholder="Name" required>
+                            <label for="name" class="absolute left-0 top-3 text-sm text-ink/50 transition-all peer-focus:-top-3 peer-focus:text-xs peer-focus:text-ink peer-valid:-top-3 peer-valid:text-xs pointer-events-none">Your Name</label>
+                        </div>
+                        <div class="relative">
+                            <input type="email" id="email" class="peer w-full bg-transparent border-b border-ink/20 py-3 text-ink focus:outline-none focus:border-ink transition-colors placeholder-transparent" placeholder="Email" required>
+                            <label for="email" class="absolute left-0 top-3 text-sm text-ink/50 transition-all peer-focus:-top-3 peer-focus:text-xs peer-focus:text-ink peer-valid:-top-3 peer-valid:text-xs pointer-events-none">Email Address</label>
+                        </div>
+                    </div>
+                    
+                    <div class="relative mt-8">
+                        <textarea id="details" rows="3" class="peer w-full bg-transparent border-b border-ink/20 py-3 text-ink focus:outline-none focus:border-ink transition-colors placeholder-transparent resize-none" placeholder="Details" required></textarea>
+                        <label for="details" class="absolute left-0 top-3 text-sm text-ink/50 transition-all peer-focus:-top-3 peer-focus:text-xs peer-focus:text-ink peer-valid:-top-3 peer-valid:text-xs pointer-events-none">Tell us about your vision...</label>
+                    </div>
+
+                    <button type="submit" class="w-full mt-10 py-5 rounded-full btn-pill text-sm font-bold tracking-widest uppercase flex justify-center items-center gap-2 group">
+                        Submit Inquiry <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-2 transition-transform"></i>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-ink text-alabaster pt-20 pb-10 px-6 lg:px-12 rounded-t-[3rem] -mt-10 relative z-20">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-12 mb-16 border-b border-white/10 pb-16">
+                <div>
+                    <a href="#" class="font-serif font-medium text-3xl tracking-tight text-alabaster flex items-center gap-2 mb-4">
+                        Opal & Muse
+                    </a>
+                    <p class="text-white/50 text-sm max-w-xs">Curating aesthetic moments and sculptural environments for the modern romantic.</p>
+                </div>
+                
+                <div class="flex gap-12 text-sm uppercase tracking-widest font-bold text-white/50">
+                    <div class="flex flex-col gap-4">
+                        <a href="#" class="hover:text-peach transition-colors">Instagram</a>
+                        <a href="#" class="hover:text-lilac transition-colors">Pinterest</a>
+                    </div>
+                    <div class="flex flex-col gap-4">
+                        <a href="#" class="hover:text-white transition-colors">Journal</a>
+                        <a href="#" class="hover:text-white transition-colors">Contact</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center text-xs text-white/30 uppercase tracking-wider font-bold">
+                <p>&copy; 2026 Opal & Muse Studio.</p>
+                <div class="flex gap-6 mt-4 sm:mt-0">
+                    <a href="#" class="hover:text-white transition-colors">Privacy</a>
+                    <a href="#" class="hover:text-white transition-colors">Terms</a>
+                </div>
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // --------------------------------------------------------
+        // THREE.JS - TRENDY MORPHING GLASS BLOB
+        // --------------------------------------------------------
+        const initThreeJS = () => {
+            const container = document.getElementById('webgl-container');
+            
+            const scene = new THREE.Scene();
+            
+            const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+            camera.position.z = 8;
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            // Ensure renderer is totally transparent to show CSS background
+            renderer.setClearColor(0x000000, 0); 
+            container.appendChild(renderer.domElement);
+
+            // Create a highly detailed geometry for smooth morphing
+            const geometry = new THREE.IcosahedronGeometry(2, 64);
+            // Save original positions for the noise function
+            const originalPositions = geometry.attributes.position.clone();
+            geometry.userData.originalPositions = originalPositions;
+
+            // "Aesthetic Glass" Material
+            const material = new THREE.MeshPhysicalMaterial({
+                color: 0xffffff,
+                metalness: 0.1,
+                roughness: 0.2,
+                transmission: 0.9, // Add glass-like transparency
+                ior: 1.5,
+                thickness: 2.0,
+                specularIntensity: 1,
+                clearcoat: 1,
+                clearcoatRoughness: 0.1,
+                transparent: true,
+                opacity: 0.8
+            });
+
+            const blob = new THREE.Mesh(geometry, material);
+            scene.add(blob);
+
+            // Lighting setup to create the pastel gradient reflections
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambientLight);
+
+            // Pastel Lights moving around the blob
+            const light1 = new THREE.PointLight(0xF3D2C1, 2, 20); // Blush
+            const light2 = new THREE.PointLight(0xD4C4FB, 2, 20); // Lilac
+            const light3 = new THREE.PointLight(0xC5D8C1, 1.5, 20); // Sage
+            
+            scene.add(light1);
+            scene.add(light2);
+            scene.add(light3);
+
+            // Subtle mouse parallax
+            let mouseX = 0;
+            let mouseY = 0;
+            document.addEventListener('mousemove', (e) => {
+                mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+                mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+            });
+
+            const clock = new THREE.Clock();
+
+            // Animation Loop
+            const animate = () => {
+                requestAnimationFrame(animate);
+
+                const time = clock.getElapsedTime();
+
+                // Morphing Blob Logic using Math.sin for fluid movement
+                const positionAttribute = blob.geometry.attributes.position;
+                const vertex = new THREE.Vector3();
+                const origPosition = blob.geometry.userData.originalPositions;
+
+                for (let i = 0; i < positionAttribute.count; i++) {
+                    vertex.fromBufferAttribute(origPosition, i);
+                    
+                    // Complex noise-like wave combining coordinates and time
+                    const waveX = Math.sin(vertex.x * 2 + time) * 0.1;
+                    const waveY = Math.cos(vertex.y * 2 + time * 0.8) * 0.1;
+                    const waveZ = Math.sin(vertex.z * 2 + time * 1.2) * 0.1;
+
+                    // Apply displacement along the vertex normal (which is roughly the vertex position for a sphere centered at 0,0,0)
+                    vertex.normalize().multiplyScalar(2 + waveX + waveY + waveZ);
+                    
+                    positionAttribute.setXYZ(i, vertex.x, vertex.y, vertex.z);
+                }
+                
+                // Need to update normals for lighting to look correct on morphed shape
+                blob.geometry.computeVertexNormals();
+                positionAttribute.needsUpdate = true;
+
+                // Rotate the whole blob slowly
+                blob.rotation.x += 0.002;
+                blob.rotation.y += 0.003;
+
+                // Animate Lights to create shifting gradients on the glass
+                light1.position.x = Math.sin(time * 0.7) * 4;
+                light1.position.y = Math.cos(time * 0.5) * 4;
+                light1.position.z = Math.sin(time * 0.3) * 3;
+
+                light2.position.x = Math.cos(time * 0.3) * 4;
+                light2.position.y = Math.sin(time * 0.5) * 4;
+                light2.position.z = Math.cos(time * 0.7) * 3;
+
+                light3.position.x = Math.sin(time * 0.5) * 3;
+                light3.position.y = Math.cos(time * 0.8) * 3;
+                light3.position.z = Math.sin(time * 0.4) * 4;
+
+                // Parallax camera move
+                camera.position.x += (mouseX - camera.position.x) * 0.05;
+                camera.position.y += (mouseY - camera.position.y) * 0.05;
+                camera.lookAt(scene.position);
+
+                renderer.render(scene, camera);
+            };
+
+            animate();
+
+            // Resize handler
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        };
+
+        // --------------------------------------------------------
+        // GSAP - BUTTERY SMOOTH AESTHETIC ANIMATIONS
+        // --------------------------------------------------------
+        const initGSAP = () => {
+            gsap.registerPlugin(ScrollTrigger);
+
+            // Hide/Show Navbar on Scroll
+            let lastScroll = 0;
+            const navbarInner = document.getElementById('nav-inner');
+            
+            window.addEventListener('scroll', () => {
+                const currentScroll = window.pageYOffset;
+                if (currentScroll > 50) {
+                    navbarInner.classList.replace('px-6', 'px-8');
+                    navbarInner.classList.add('shadow-sm');
+                } else {
+                    navbarInner.classList.replace('px-8', 'px-6');
+                    navbarInner.classList.remove('shadow-sm');
+                }
+
+                if (currentScroll > lastScroll && currentScroll > 200) {
+                    // Scroll down -> hide nav
+                    navbarInner.parentElement.style.transform = 'translateY(-150%)';
+                } else {
+                    // Scroll up -> show nav
+                    navbarInner.parentElement.style.transform = 'translateY(0)';
+                }
+                lastScroll = currentScroll;
+            });
+
+            // Smooth Fade Ups
+            gsap.utils.toArray('.gs-reveal').forEach(function(elem) {
+                gsap.fromTo(elem, 
+                    { y: 40, opacity: 0 }, 
+                    {
+                        y: 0, 
+                        opacity: 1, 
+                        duration: 1.2, 
+                        ease: "power3.out",
+                        scrollTrigger: {
+                            trigger: elem,
+                            start: "top 85%",
+                        }
+                    }
+                );
+            });
+
+            // High Distance Fade Ups (Bento boxes, images)
+            gsap.utils.toArray('.gs-reveal-up').forEach(function(elem) {
+                gsap.fromTo(elem, 
+                    { y: 80, opacity: 0 }, 
+                    {
+                        y: 0, 
+                        opacity: 1, 
+                        duration: 1.2, 
+                        ease: "power3.out",
+                        scrollTrigger: {
+                            trigger: elem,
+                            start: "top 85%",
+                        }
+                    }
+                );
+            });
+
+            // Left side reveals
+            gsap.utils.toArray('.gs-reveal-left').forEach(function(elem) {
+                gsap.fromTo(elem, 
+                    { x: -50, opacity: 0 }, 
+                    {
+                        x: 0, 
+                        opacity: 1, 
+                        duration: 1.2, 
+                        ease: "power3.out",
+                        scrollTrigger: {
+                            trigger: elem,
+                            start: "top 80%",
+                        }
+                    }
+                );
+            });
+
+            // Right side reveals
+            gsap.utils.toArray('.gs-reveal-right').forEach(function(elem) {
+                gsap.fromTo(elem, 
+                    { x: 50, opacity: 0 }, 
+                    {
+                        x: 0, 
+                        opacity: 1, 
+                        duration: 1.2, 
+                        ease: "power3.out",
+                        scrollTrigger: {
+                            trigger: elem,
+                            start: "top 80%",
+                        }
+                    }
+                );
+            });
+        };
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                initThreeJS();
+                initGSAP();
+            }, 100);
+        });
+
+    </script>
+</body>
+</html>

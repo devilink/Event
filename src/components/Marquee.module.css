@@ -1,0 +1,50 @@
+.marquee {
+  padding: 60px 0;
+  overflow: hidden;
+  background: #0A221C; /* Hardcoded dark background */
+  border-top: 1px solid var(--border-glass);
+  border-bottom: 1px solid var(--border-glass);
+}
+
+.label {
+  text-align: center;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.6); /* Hardcoded to be readable on dark bg */
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  font-weight: 600;
+  margin-bottom: 32px;
+}
+
+.track {
+  width: 100%;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+}
+
+.slide {
+  display: flex;
+  gap: 60px;
+  animation: scroll 30s linear infinite;
+  width: max-content;
+}
+
+.partner {
+  font-family: var(--font-heading);
+  font-size: 24px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.12);
+  white-space: nowrap;
+  transition: color 0.3s;
+  cursor: default;
+}
+
+.partner:hover {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+@keyframes scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}

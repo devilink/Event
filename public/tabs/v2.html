@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura Events | Timeless Elegance</title>
+    
+    <!-- Fonts: Elegant Serif and Clean Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Montserrat', 'sans-serif'],
+                        serif: ['Cormorant Garamond', 'serif'],
+                    },
+                    colors: {
+                        sand: '#F4F1EA',
+                        charcoal: '#2A2826',
+                        gold: '#C5A880',
+                        sage: '#8A9A86',
+                        surfaceLight: 'rgba(255, 255, 255, 0.4)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            background-color: #F4F1EA;
+            color: #2A2826;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        #webgl-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none; 
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.02);
+        }
+
+        .text-accent {
+            color: #C5A880;
+        }
+
+        /* Elegant scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F4F1EA;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(42, 40, 38, 0.2);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #C5A880;
+        }
+
+        .btn-elegant {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s ease;
+        }
+        .btn-elegant::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background-color: currentColor;
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.5s ease;
+        }
+        .btn-elegant:hover::after {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+        
+        .thin-border {
+            border: 0.5px solid rgba(42, 40, 38, 0.1);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-gold selection:text-white relative">
+
+    <!-- 3D Background Canvas -->
+    <div id="webgl-container"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 transition-all duration-500" id="navbar">
+        <div class="max-w-7xl mx-auto px-6 py-6 flex justify-between items-center transition-all duration-500 rounded-2xl mx-4 md:mx-auto" id="nav-inner">
+            <a href="#" class="font-serif font-semibold text-2xl tracking-wide flex items-center gap-3">
+                <span class="w-2 h-2 rounded-full bg-gold"></span>
+                AURA
+            </a>
+            
+            <div class="hidden md:flex space-x-10 text-xs font-medium tracking-[0.2em] uppercase">
+                <a href="#about" class="btn-elegant hover:text-gold">Philosophy</a>
+                <a href="#services" class="btn-elegant hover:text-gold">Curation</a>
+                <a href="#portfolio" class="btn-elegant hover:text-gold">Journeys</a>
+            </div>
+
+            <a href="#contact" class="px-6 py-2 rounded-full border border-charcoal text-charcoal text-xs font-medium uppercase tracking-widest hover:bg-charcoal hover:text-sand transition-colors duration-500">
+                Inquire
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content wrapper -->
+    <main class="relative z-10 w-full">
+
+        <!-- Hero Section -->
+        <section class="min-h-screen flex items-center justify-center pt-20 px-6 relative overflow-hidden">
+            <div class="max-w-6xl mx-auto w-full flex flex-col items-center text-center">
+                
+                <div class="mb-8 gs-reveal">
+                    <span class="text-sage text-xs font-medium uppercase tracking-[0.3em]">Curators of the extraordinary</span>
+                </div>
+                
+                <h1 class="font-serif text-5xl md:text-7xl lg:text-8xl font-light leading-tight tracking-tight mb-8 gs-reveal delay-100 max-w-4xl mx-auto text-charcoal">
+                    Crafting Quiet <br>
+                    <span class="italic text-accent">Elegance.</span>
+                </h1>
+                
+                <p class="text-sm md:text-base text-gray-500 max-w-xl mx-auto mb-12 gs-reveal delay-200 font-light leading-relaxed">
+                    We architect refined environments and orchestrate seamless experiences. Subtle details, monumental impact.
+                </p>
+                
+                <div class="gs-reveal delay-300">
+                    <a href="#portfolio" class="inline-flex flex-col items-center gap-4 text-charcoal hover:text-gold transition-colors duration-300 group">
+                        <span class="text-xs uppercase tracking-[0.2em]">Discover</span>
+                        <div class="w-[1px] h-12 bg-charcoal group-hover:h-16 group-hover:bg-gold transition-all duration-500"></div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- About/Stats Section -->
+        <section id="about" class="py-32 px-6 relative">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+                    
+                    <div class="lg:col-span-5 gs-reveal-left">
+                        <h2 class="font-serif text-4xl md:text-5xl font-light mb-8 leading-tight">
+                            The art of <br><span class="italic text-accent">intentional design.</span>
+                        </h2>
+                        <div class="w-12 h-[1px] bg-gold mb-8"></div>
+                        <p class="text-gray-600 text-sm md:text-base leading-relaxed mb-6 font-light">
+                            Aura was born from a desire to strip away the noise. We believe the most memorable events are not the loudest, but the most thoughtfully composed.
+                        </p>
+                        <p class="text-gray-500 text-sm leading-relaxed font-light">
+                            Every texture, shadow, and sequence is meticulously planned to guide your guests through an immersive, sensory narrative.
+                        </p>
+                    </div>
+                    
+                    <div class="lg:col-span-7 grid grid-cols-2 gap-4 md:gap-8">
+                        <div class="glass-panel p-10 rounded-2xl text-center thin-border flex flex-col justify-center gs-reveal-up aspect-square">
+                            <div class="font-serif text-4xl md:text-5xl text-charcoal mb-4 counter" data-target="120">0</div>
+                            <div class="text-[10px] uppercase tracking-[0.2em] text-gray-500">Curated Events</div>
+                        </div>
+                        <div class="glass-panel p-10 rounded-2xl text-center thin-border flex flex-col justify-center gs-reveal-up aspect-square mt-8 md:mt-12">
+                            <div class="font-serif text-4xl md:text-5xl text-gold mb-4 counter" data-target="15">0</div>
+                            <div class="text-[10px] uppercase tracking-[0.2em] text-gray-500">Global Destinations</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section id="services" class="py-32 px-6">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex flex-col items-center text-center mb-24 gs-reveal">
+                    <span class="text-sage text-xs font-medium uppercase tracking-[0.3em] mb-4">Our Expertise</span>
+                    <h2 class="font-serif text-4xl md:text-5xl font-light">Bespoke <span class="italic text-accent">Curation</span></h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-16">
+                    <!-- Service 1 -->
+                    <div class="service-card group cursor-pointer relative">
+                        <div class="w-12 h-12 mb-6 text-charcoal group-hover:text-gold transition-colors duration-500 flex items-center">
+                            <i data-lucide="wine" stroke-width="1.5" class="w-8 h-8"></i>
+                        </div>
+                        <div class="w-full h-[1px] bg-gray-300 mb-6 group-hover:bg-gold transition-colors duration-500"></div>
+                        <h3 class="text-xl font-serif mb-4 group-hover:text-gold transition-colors duration-300">Intimate Gatherings</h3>
+                        <p class="text-gray-500 text-sm leading-relaxed mb-6 font-light">Private dinners and exclusive celebrations focused on exquisite culinary experiences and deep, meaningful connections.</p>
+                        <span class="text-xs uppercase tracking-[0.2em] text-charcoal group-hover:text-gold flex items-center gap-2 transition-all">
+                            View details <i data-lucide="arrow-right" class="w-3 h-3 transform group-hover:translate-x-2 transition-transform"></i>
+                        </span>
+                    </div>
+
+                    <!-- Service 2 -->
+                    <div class="service-card group cursor-pointer relative">
+                        <div class="w-12 h-12 mb-6 text-charcoal group-hover:text-gold transition-colors duration-500 flex items-center">
+                            <i data-lucide="building" stroke-width="1.5" class="w-8 h-8"></i>
+                        </div>
+                        <div class="w-full h-[1px] bg-gray-300 mb-6 group-hover:bg-gold transition-colors duration-500"></div>
+                        <h3 class="text-xl font-serif mb-4 group-hover:text-gold transition-colors duration-300">Corporate Retreats</h3>
+                        <p class="text-gray-500 text-sm leading-relaxed mb-6 font-light">Elevated off-sites designed to foster brand alignment, strategic thinking, and rejuvenation in serene environments.</p>
+                        <span class="text-xs uppercase tracking-[0.2em] text-charcoal group-hover:text-gold flex items-center gap-2 transition-all">
+                            View details <i data-lucide="arrow-right" class="w-3 h-3 transform group-hover:translate-x-2 transition-transform"></i>
+                        </span>
+                    </div>
+
+                    <!-- Service 3 -->
+                    <div class="service-card group cursor-pointer relative">
+                        <div class="w-12 h-12 mb-6 text-charcoal group-hover:text-gold transition-colors duration-500 flex items-center">
+                            <i data-lucide="sparkles" stroke-width="1.5" class="w-8 h-8"></i>
+                        </div>
+                        <div class="w-full h-[1px] bg-gray-300 mb-6 group-hover:bg-gold transition-colors duration-500"></div>
+                        <h3 class="text-xl font-serif mb-4 group-hover:text-gold transition-colors duration-300">Milestone Galas</h3>
+                        <p class="text-gray-500 text-sm leading-relaxed mb-6 font-light">Grand yet understated celebrations marking significant life or organizational milestones, orchestrated with flawless precision.</p>
+                        <span class="text-xs uppercase tracking-[0.2em] text-charcoal group-hover:text-gold flex items-center gap-2 transition-all">
+                            View details <i data-lucide="arrow-right" class="w-3 h-3 transform group-hover:translate-x-2 transition-transform"></i>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Divider -->
+        <div class="w-full py-20 flex justify-center gs-reveal">
+            <div class="w-[1px] h-32 bg-gray-300"></div>
+        </div>
+
+        <!-- Portfolio Highlights -->
+        <section id="portfolio" class="py-32 px-6">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex flex-col md:flex-row justify-between items-end mb-16 gs-reveal">
+                    <div>
+                        <h2 class="font-serif text-4xl md:text-5xl font-light mb-2">Selected <span class="italic text-accent">Works</span></h2>
+                    </div>
+                    <a href="#" class="btn-elegant pb-1 text-xs uppercase tracking-[0.2em] mt-6 md:mt-0 text-charcoal font-medium">
+                        Explore Archive
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16">
+                    <!-- Project 1 -->
+                    <div class="portfolio-item group cursor-pointer gs-reveal-up">
+                        <div class="relative h-[500px] w-full overflow-hidden rounded-sm mb-6 bg-[#EBE7DF]">
+                            <!-- Soft Gradient Abstract Placeholder -->
+                            <div class="absolute inset-0 opacity-60 bg-gradient-to-tr from-[#D1C9BB] via-[#EBE7DF] to-[#E2DFD8] transform group-hover:scale-105 transition-transform duration-1000 ease-out flex items-center justify-center">
+                                <div class="w-[200%] h-[200%] absolute" style="background: radial-gradient(circle at 30% 70%, rgba(197, 168, 128, 0.15) 0%, transparent 50%);"></div>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-2xl font-serif text-charcoal mb-2">Villa Serenity</h3>
+                                <p class="text-gray-500 text-sm font-light">Tuscany, Italy</p>
+                            </div>
+                            <span class="text-[10px] uppercase tracking-[0.2em] text-gold border border-gold px-3 py-1 rounded-full">Wedding</span>
+                        </div>
+                    </div>
+
+                    <!-- Project 2 -->
+                    <div class="portfolio-item group cursor-pointer gs-reveal-up md:mt-24">
+                        <div class="relative h-[500px] w-full overflow-hidden rounded-sm mb-6 bg-[#E2DFD8]">
+                            <!-- Soft Gradient Abstract Placeholder -->
+                            <div class="absolute inset-0 opacity-60 bg-gradient-to-bl from-[#D8DED4] via-[#E2DFD8] to-[#D1C9BB] transform group-hover:scale-105 transition-transform duration-1000 ease-out flex items-center justify-center">
+                                <div class="w-[200%] h-[200%] absolute" style="background: radial-gradient(circle at 70% 30%, rgba(138, 154, 134, 0.15) 0%, transparent 50%);"></div>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-2xl font-serif text-charcoal mb-2">The Autumn Summit</h3>
+                                <p class="text-gray-500 text-sm font-light">Kyoto, Japan</p>
+                            </div>
+                            <span class="text-[10px] uppercase tracking-[0.2em] text-sage border border-sage px-3 py-1 rounded-full">Corporate</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section id="contact" class="py-40 px-6 relative overflow-hidden">
+            <div class="max-w-3xl mx-auto text-center gs-reveal">
+                <i data-lucide="mail" stroke-width="1" class="w-8 h-8 mx-auto text-gold mb-8"></i>
+                <h2 class="font-serif text-4xl md:text-6xl font-light mb-6">Begin the <span class="italic text-accent">Dialogue</span></h2>
+                <p class="text-base text-gray-500 mb-12 font-light">Share your vision with us, and allow our team to curate a proposal tailored exclusively to your desires.</p>
+                
+                <form class="w-full max-w-lg mx-auto flex flex-col gap-6" onsubmit="event.preventDefault(); alert('Inquiry received. We will be in touch gracefully.');">
+                    <input type="text" placeholder="Your Name" class="w-full bg-transparent border-b border-gray-300 py-3 text-charcoal focus:outline-none focus:border-gold transition-colors placeholder-gray-400 font-light text-sm" required>
+                    <input type="email" placeholder="Email Address" class="w-full bg-transparent border-b border-gray-300 py-3 text-charcoal focus:outline-none focus:border-gold transition-colors placeholder-gray-400 font-light text-sm" required>
+                    <button type="submit" class="mt-8 mx-auto px-10 py-4 border border-charcoal text-charcoal text-xs font-medium uppercase tracking-widest hover:bg-charcoal hover:text-sand transition-all duration-500">
+                        Request Consultation
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="border-t border-gray-300 py-16 px-6 mt-10">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12 lg:gap-24">
+                <div class="col-span-1 md:col-span-2 flex flex-col justify-between">
+                    <div>
+                        <a href="#" class="font-serif font-semibold text-2xl tracking-wide flex items-center gap-3 mb-6">
+                            AURA
+                        </a>
+                        <p class="text-gray-500 text-sm font-light max-w-sm leading-relaxed mb-8">Crafting environments of profound beauty and intentional subtlety.</p>
+                    </div>
+                    <div class="flex gap-6">
+                        <a href="#" class="text-gray-400 hover:text-gold transition-colors"><i data-lucide="instagram" stroke-width="1.5" class="w-5 h-5"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-gold transition-colors"><i data-lucide="twitter" stroke-width="1.5" class="w-5 h-5"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-gold transition-colors"><i data-lucide="linkedin" stroke-width="1.5" class="w-5 h-5"></i></a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-xs uppercase tracking-[0.2em] font-medium text-charcoal mb-6">Ateliers</h4>
+                    <ul class="space-y-4 text-gray-500 text-sm font-light">
+                        <li>Paris</li>
+                        <li>New York</li>
+                        <li>Kyoto</li>
+                        <li>Geneva</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-xs uppercase tracking-[0.2em] font-medium text-charcoal mb-6">Connect</h4>
+                    <ul class="space-y-4 text-gray-500 text-sm font-light">
+                        <li>inquiries@aura-events.com</li>
+                        <li>press@aura-events.com</li>
+                        <li>+1 (800) 123-4567</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="max-w-7xl mx-auto mt-20 pt-8 border-t border-gray-200 flex flex-col md:flex-row justify-between items-center text-[10px] uppercase tracking-[0.1em] text-gray-400 font-medium">
+                <p>&copy; 2026 Aura Curation Ltd.</p>
+                <div class="flex gap-8 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-charcoal transition-colors">Privacy</a>
+                    <a href="#" class="hover:text-charcoal transition-colors">Terms</a>
+                </div>
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // --------------------------------------------------------
+        // THREE.JS SUBTLE BACKGROUND SETUP
+        // --------------------------------------------------------
+        const initThreeJS = () => {
+            const canvasContainer = document.getElementById('webgl-container');
+            
+            const scene = new THREE.Scene();
+            // Soft sand color background
+            scene.background = new THREE.Color('#F4F1EA');
+            // Fog to gently fade spheres into the distance
+            scene.fog = new THREE.FogExp2('#F4F1EA', 0.03);
+
+            const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 20;
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            canvasContainer.appendChild(renderer.domElement);
+
+            // Subtle, elegant lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.3);
+            dirLight.position.set(10, 20, 10);
+            scene.add(dirLight);
+            
+            const fillLight = new THREE.DirectionalLight(0xEBE7DF, 0.4);
+            fillLight.position.set(-10, -5, -10);
+            scene.add(fillLight);
+
+            // Create soft, floating spheres
+            const shapes = [];
+            // High segment count for perfectly smooth spheres
+            const geometry = new THREE.SphereGeometry(1, 64, 64);
+            
+            // Very subtle color palette for the spheres to blend with the background
+            const colors = ['#EBE7DF', '#D1C9BB', '#D8DED4', '#E2DFD8'];
+
+            const shapeCount = 12; // Fewer shapes for minimalism
+
+            for (let i = 0; i < shapeCount; i++) {
+                const material = new THREE.MeshStandardMaterial({
+                    color: colors[i % colors.length],
+                    roughness: 0.6, // Soft matte look
+                    metalness: 0.1,
+                });
+
+                const mesh = new THREE.Mesh(geometry, material);
+
+                // Random positioning but spread out
+                mesh.position.x = (Math.random() - 0.5) * 35;
+                mesh.position.y = (Math.random() - 0.5) * 35;
+                mesh.position.z = (Math.random() - 0.5) * 15 - 5;
+                
+                // Randomize scale for variety (some large soft background elements)
+                const scale = 1 + Math.random() * 3;
+                mesh.scale.set(scale, scale, scale);
+
+                mesh.userData = {
+                    rx: (Math.random() - 0.5) * 0.005,
+                    ry: (Math.random() - 0.5) * 0.005,
+                    yOffset: Math.random() * Math.PI * 2,
+                    speed: 0.002 + Math.random() * 0.003 // Very slow movement
+                };
+
+                scene.add(mesh);
+                shapes.push(mesh);
+            }
+
+            // Gentle mouse interaction
+            let mouseX = 0;
+            let mouseY = 0;
+            let targetX = 0;
+            let targetY = 0;
+
+            const windowHalfX = window.innerWidth / 2;
+            const windowHalfY = window.innerHeight / 2;
+
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX - windowHalfX);
+                mouseY = (event.clientY - windowHalfY);
+            });
+
+            const clock = new THREE.Clock();
+
+            const animate = () => {
+                requestAnimationFrame(animate);
+                
+                const elapsedTime = clock.getElapsedTime();
+
+                // Extremely subtle camera shift based on mouse
+                targetX = mouseX * 0.0005;
+                targetY = mouseY * 0.0005;
+                
+                camera.position.x += (targetX - camera.position.x) * 0.02;
+                camera.position.y += (-targetY - camera.position.y) * 0.02;
+                camera.lookAt(scene.position);
+
+                // Animate shapes gracefully
+                shapes.forEach((shape) => {
+                    shape.rotation.x += shape.userData.rx;
+                    shape.rotation.y += shape.userData.ry;
+
+                    // Slow floating up and down
+                    shape.position.y += Math.sin(elapsedTime * shape.userData.speed * 10 + shape.userData.yOffset) * 0.005;
+                });
+
+                renderer.render(scene, camera);
+            };
+
+            animate();
+
+            // Resize Handler
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        };
+
+        // --------------------------------------------------------
+        // GSAP ELEGANT ANIMATIONS
+        // --------------------------------------------------------
+        const initGSAP = () => {
+            gsap.registerPlugin(ScrollTrigger);
+
+            // Softer, slower fade up reveals
+            const revealElements = document.querySelectorAll('.gs-reveal');
+            revealElements.forEach((el) => {
+                gsap.fromTo(el, 
+                    { autoAlpha: 0, y: 30 },
+                    { 
+                        duration: 1.5, 
+                        autoAlpha: 1, 
+                        y: 0, 
+                        ease: "power2.out",
+                        scrollTrigger: {
+                            trigger: el,
+                            start: "top 85%",
+                            toggleActions: "play none none reverse"
+                        }
+                    }
+                );
+            });
+
+            const revealLeftElements = document.querySelectorAll('.gs-reveal-left');
+            revealLeftElements.forEach((el) => {
+                gsap.fromTo(el, 
+                    { autoAlpha: 0, x: -30 },
+                    { 
+                        duration: 1.5, 
+                        autoAlpha: 1, 
+                        x: 0, 
+                        ease: "power2.out",
+                        scrollTrigger: { trigger: el, start: "top 80%" }
+                    }
+                );
+            });
+
+            const revealUpElements = document.querySelectorAll('.gs-reveal-up');
+            revealUpElements.forEach((el) => {
+                gsap.fromTo(el, 
+                    { autoAlpha: 0, y: 60 },
+                    { 
+                        duration: 1.5, 
+                        autoAlpha: 1, 
+                        y: 0, 
+                        ease: "power2.out",
+                        scrollTrigger: { trigger: el, start: "top 85%" }
+                    }
+                );
+            });
+
+            // Staggered elegant cards
+            gsap.fromTo(".service-card", 
+                { y: 40, opacity: 0 },
+                {
+                    y: 0, 
+                    opacity: 1, 
+                    duration: 1.2, 
+                    stagger: 0.3, 
+                    ease: "power2.out",
+                    scrollTrigger: {
+                        trigger: "#services",
+                        start: "top 70%",
+                    }
+                }
+            );
+
+            // Elegant Navbar hide/show with glass effect
+            let lastScroll = 0;
+            const navbar = document.getElementById('navbar');
+            const navInner = document.getElementById('nav-inner');
+            
+            window.addEventListener('scroll', () => {
+                const currentScroll = window.pageYOffset;
+                if (currentScroll <= 10) {
+                    navbar.classList.remove('-translate-y-full');
+                    navInner.classList.remove('glass-panel');
+                    navInner.classList.add('bg-transparent');
+                    return;
+                }
+                
+                navInner.classList.add('glass-panel');
+                navInner.classList.remove('bg-transparent');
+
+                if (currentScroll > lastScroll && currentScroll > 100) {
+                    navbar.classList.add('-translate-y-full');
+                } else {
+                    navbar.classList.remove('-translate-y-full');
+                }
+                lastScroll = currentScroll;
+            });
+
+            // Counter Animation
+            const counters = document.querySelectorAll('.counter');
+            
+            counters.forEach(counter => {
+                const target = parseFloat(counter.getAttribute('data-target'));
+                
+                ScrollTrigger.create({
+                    trigger: counter,
+                    start: "top 85%",
+                    once: true,
+                    onEnter: () => {
+                        gsap.to(counter, {
+                            innerHTML: target,
+                            duration: 2.5,
+                            ease: "power3.out",
+                            snap: { innerHTML: 1 }
+                        });
+                    }
+                });
+            });
+        };
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                initThreeJS();
+                initGSAP();
+            }, 100);
+        });
+
+    </script>
+</body>
+</html>
